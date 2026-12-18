@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Drop SHEIN">
+<meta name="theme-color" content="#16161a">
+<title>Suivi du drop SHEIN</title>
+<style>
+:root{--bg:#fff4ea;--card:#fff;--ink:#16161a;--mut:#85766a;--chip:#fff0e2;--g:#1fa971;--gbg:#dff6ea;--r:#e04a5f;--line:#f3e3d3;--p:#ff6a00;--p2:#ff9a3c;--pk:#16161a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:linear-gradient(180deg,#ffe9d4 0%,#fff4ea 45%,#f3efe9 100%) fixed;color:var(--ink);font:16px/1.35 -apple-system,system-ui,sans-serif;padding-bottom:90px}
+header{position:sticky;top:0;background:linear-gradient(120deg,#16161a 0%,#16161a 55%,#3a2a1c 100%);color:#fff;padding:16px;font-size:18px;font-weight:800;border-bottom:4px solid var(--p);z-index:5;display:flex;justify-content:space-between;align-items:center}
+header small{font-weight:600;color:#fff;background:var(--p);border-radius:20px;padding:4px 10px;font-size:13px}
+main{padding:12px;max-width:640px;margin:auto}
+.card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 4px 16px #ff6a0026;border-top:4px solid var(--p)}
+.card:nth-of-type(even){border-top-color:#16161a}
+.card h3{margin:0 0 2px;font-size:18px;display:flex;justify-content:space-between}
+.sub{color:var(--mut);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.kpi{background:linear-gradient(135deg,#fff0e2,#ffe3c9);border-radius:12px;padding:8px 10px}
+.kpi span{display:block;font-size:11px;color:var(--mut);text-transform:uppercase}
+.kpi b{font-size:17px}
+.pos{color:var(--g)}.neg{color:var(--r)}
+.row{display:grid;grid-template-columns:1fr 58px 62px 78px;gap:6px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.row.head{border:0;color:var(--p);font-size:11px;text-transform:uppercase;background:var(--chip);border-radius:8px;padding:6px 8px}
+.row .n{font-weight:600;cursor:pointer}
+.row .n small{display:block;font-weight:400;color:var(--mut);font-size:11px}
+.num{text-align:right}
+.pay{grid-column:1/-1;border:0;border-radius:10px;padding:8px;font:inherit;font-size:13px;background:#fff3dc;color:#a8690a;font-weight:600}
+.pay.ok{background:var(--gbg);color:var(--g)}
+input,select{font:inherit;border:1px solid var(--line);border-radius:10px;padding:9px;width:100%;background:#fff}
+input.real{border:2px solid var(--g);background:var(--gbg);color:var(--g);font-weight:700;text-align:right;padding:7px}
+.btn{border:0;border-radius:12px;padding:12px;font:inherit;font-weight:700;width:100%;margin-top:8px;background:linear-gradient(120deg,var(--p),var(--p2));color:#fff}
+.btn.sec{background:#f6e9dc;color:var(--ink)}.btn.dark{background:#16161a;color:#fff}
+.fab{position:fixed;right:16px;bottom:84px;width:56px;height:56px;border-radius:50%;background:#16161a;color:var(--p2);font-size:30px;border:0;z-index:6;box-shadow:0 6px 18px #ff6a0099}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fffffff2;backdrop-filter:blur(8px);border-top:1px solid var(--line);box-shadow:0 -4px 16px #0002;border-top:3px solid var(--p);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;min-width:0;border:0;background:none;padding:10px 0 12px;font:inherit;font-size:11px;color:var(--mut)}
+nav button.on{color:var(--p);font-weight:800}
+nav button i{display:block;font-style:normal;font-size:20px}
+.seg{display:flex;gap:6px;margin-bottom:12px}
+.seg button{flex:1;border:0;border-radius:10px;padding:9px;background:#ffffffb0;color:var(--mut);font:inherit;font-weight:600}
+.seg button.on{background:linear-gradient(120deg,var(--p),var(--p2));color:#fff;box-shadow:0 3px 10px #ff6a0066}
+.tag{display:inline-block;font-size:11px;border-radius:8px;padding:2px 7px;background:var(--chip);color:var(--mut);margin-left:4px}
+.tag.ok{background:var(--gbg);color:var(--g)}
+.modal{position:fixed;inset:0;background:#0006;z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;border-radius:20px 20px 0 0;padding:16px;width:100%;max-width:640px;max-height:90vh;overflow:auto}
+.sheet label{display:block;font-size:12px;color:var(--mut);margin:10px 0 3px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.line{display:grid;grid-template-columns:1fr 70px 70px;gap:6px;margin-bottom:6px}
+.sale{display:grid;gap:6px}.st{display:flex;gap:4px;flex-wrap:wrap}.st button{border:0;border-radius:9px;padding:7px 9px;font:inherit;font-size:12px;font-weight:600;background:var(--chip);color:var(--mut)}.st button.on{background:var(--p);color:#fff}.bar{height:12px;background:var(--chip);border-radius:8px;overflow:hidden;margin:10px 0 6px}.bar i{display:block;height:100%;background:var(--p)}.loss{background:#fde8ea;color:var(--r);border-radius:10px;padding:8px 10px;font-weight:700;font-size:13px}.act{display:flex;gap:6px}.act a,.act button{flex:1;text-align:center;text-decoration:none;border:0;border-radius:10px;padding:9px;font:inherit;font-size:13px;font-weight:700;background:#16161a;color:#fff}
+.late{color:var(--r);font-weight:700}.soon{color:var(--p);font-weight:700}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+.pl{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}
+.pl:first-of-type{border:0}
+</style>
+</head>
+<body>
+<header><span>Suivi du drop SHEIN</span><small id="hd"></small></header>
+<main id="main"></main>
+<button class="fab" id="fab" aria-label="Ajouter une commande">+</button>
+<nav id="nav"></nav>
+<div id="modal"></div>
+
+<script>
+const KEY='dropShein.v1';
+let S=load();if(!S.sales)S.sales=[];
+if(!S.comptes)S.comptes=['Compte 1','Compte 2'];
+if(!S.wallets)S.wallets={};
+S.comptes.forEach(c=>{if(!S.wallets[c])S.wallets[c]={attente:0,dispo:0,date:''}});
+let tab='home', filtre='stock', compte='tous';
+const TABS=[['home','🏠','Accueil'],['send','🚚','Envois'],['stock','📦','Stock'],['treso','💶','Trésorerie'],['cmd','🛒','Commandes'],['stats','📊','Stats']];
+
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{orders:[],sales:[]}}catch(e){return{orders:[]}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+const uid=()=>Math.random().toString(36).slice(2,9);
+const eur=n=>(Math.round(n*100)/100).toLocaleString('fr-FR',{minimumFractionDigits:0,maximumFractionDigits:2})+' €';
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?0:n};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fdate=d=>d?d.split('-').reverse().join('/'):'';
+const sold=i=>i.real!==null&&i.real!==undefined&&i.real!=='';
+
+// coût de revient d'un article = prix payé + part de livraison et douane/TVA
+function extra(o){const n=o.items.length||1;return(num(o.shipping)+num(o.customs))/n}
+function revient(o,i){return num(i.price)+extra(o)}
+function stats(o){
+  const its=o.items;
+  const paid=its.reduce((s,i)=>s+num(i.price),0)+num(o.shipping)+num(o.customs);
+  const est=its.reduce((s,i)=>s+num(i.planned),0);
+  const soldIts=its.filter(sold);
+  const real=soldIts.reduce((s,i)=>s+num(i.real),0);
+  const costSold=soldIts.reduce((s,i)=>s+revient(o,i),0);
+  return{paid,est,real,benEst:est-paid,benReel:real-costSold,nSold:soldIts.length,n:its.length};
+}
+function allItems(){
+  const a=[];S.orders.forEach(o=>o.items.forEach(i=>a.push({o,i})));
+  return a.filter(x=>compte==='tous'||x.i.account===compte);
+}
+
+function render(){
+  document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="go('${t[0]}')"><i>${t[1]}</i>${t[2]}</button>`).join('');
+  document.getElementById('fab').style.display=tab==='cmd'||tab==='stock'||tab==='send'?'block':'none';
+  const m=document.getElementById('main');
+  m.innerHTML=({home:vHome,stats:vStats,send:vSend,stock:vStock,treso:vTreso,cmd:vCmd})[tab]();
+  const x=allItems();
+  document.getElementById('hd').textContent=x.filter(a=>!sold(a.i)).length+' en stock';
+}
+function go(t){tab=t;render();scrollTo(0,0)}
+
+function comptesSeg(){
+  return `<div class="seg">${['tous',...S.comptes].map(c=>`<button class="${compte===c?'on':''}" onclick="compte='${c}';render()">${c==='tous'?'Tous les comptes':c}</button>`).join('')}</div>`;
+}
+
+
+
+
+
+
+/* ---------- Accueil, alerte à perte, message, stats ---------- */
+const MSG_DEF="Bonjour ! Je ne pourrai pas envoyer votre commande avant la date prévue. Est-ce que ça vous va si je l'envoie un peu plus tard ? Sinon, je peux annuler la commande. Merci beaucoup 🙏";
+function copierMsg(b){
+  const MSG=S.msg||MSG_DEF;
+  const ok=()=>{b.textContent='✅ Message copié';setTimeout(render,1500)};
+  if(navigator.clipboard)navigator.clipboard.writeText(MSG).then(ok,()=>prompt('Copie ce message :',MSG));
+  else prompt('Copie ce message :',MSG);
+}
+const aCout=x=>x.cost!==''&&x.cost!==undefined&&x.cost!==null;
+const enPerte=x=>aCout(x)&&num(x.cost)>num(x.price);
+function perte(x){return enPerte(x)?`<div class="loss">⚠️ À perte : ${eur(num(x.cost))} sur SHEIN pour une vente à ${eur(num(x.price))} (${eur(num(x.price)-num(x.cost))})</div>`:''}
+const benef=l=>l.filter(aCout).reduce((t,x)=>t+num(x.price)-num(x.cost),0);
+function vHome(){
+  const all=S.sales.filter(x=>compte==='tous'||x.account===compte);
+  const todo=all.filter(x=>x.step!=='envoye');
+  const urg=todo.filter(x=>x.deadline&&(new Date(x.deadline)-new Date())<5*864e5).sort((a,b)=>a.deadline.localeCompare(b.deadline));
+  const wl=S.comptes.filter(a=>compte==='tous'||compte===a);
+  const dispo=wl.reduce((t,a)=>t+num(S.wallets[a].dispo),0),att=wl.reduce((t,a)=>t+num(S.wallets[a].attente),0);
+  const b=benef(all),inconnus=all.filter(x=>!aCout(x)).length,pertes=todo.filter(enPerte);
+  let h=comptesSeg();
+  h+=`<div class="card"><div class="kpis"><div class="kpi"><span>Disponible</span><b class="pos">${eur(dispo)}</b></div><div class="kpi"><span>En attente</span><b style="color:#a8690a">${eur(att)}</b></div><div class="kpi"><span>À envoyer</span><b>${todo.length}</b></div></div>
+  <div class="pl"><span>Bénéfice des ventes<div class="sub">${inconnus?inconnus+' vente(s) sans coût SHEIN, non comptée(s)':'toutes les ventes comptées'}</div></span><b class="${b>=0?'pos':'neg'}">${eur(b)}</b></div></div>`;
+  h+=`<div class="card"><h3>Urgent</h3><div class="sub">À envoyer dans les 5 jours</div>${urg.length?urg.map(x=>{const d=delai(x.deadline);return `<div class="pl" onclick="go('send')"><span>${esc(x.name)}<div class="sub">${esc(x.account)} · ${esc(x.buyer)}</div><div class="${d.c}">${d.t}</div></span><b>${eur(num(x.price))}</b></div>`}).join(''):'<div class="empty">Rien d\'urgent.</div>'}</div>`;
+  const tard=todo.filter(tardif);
+  if(tard.length)h+=`<div class="card"><h3>Arrivent trop tard (${tard.length})</h3><div class="sub">Livraison SHEIN après la date d'envoi</div>${tard.map(x=>`<div class="pl" onclick="go('send')"><span>${esc(x.name)}<div class="sub">${esc(x.account)} · ${esc(x.buyer)}</div></span><span class="late">${jour(x.arrivee)} > ${jour(x.deadline.slice(0,10))}</span></div>`).join('')}</div>`;
+  if(pertes.length)h+=`<div class="card"><h3>Ventes à perte</h3>${pertes.map(x=>`<div style="margin-top:8px"><b>${esc(x.name)}</b>${perte(x)}</div>`).join('')}</div>`;
+  h+=cartesOutils(b);
+  return h;
+}
+const categorie=n=>/sac|cabas/i.test(n)?'Sacs':/botte|basket|chaussure/i.test(n)?'Chaussures':/débardeur|legging|robe|manteau|veste|doudoune|pull/i.test(n)?'Vêtements':/chapka|ceinture|bonnet/i.test(n)?'Accessoires':'Autres';
+function vStats(){
+  const all=S.sales.filter(x=>compte==='tous'||x.account===compte);
+  const bloc=(titre,cle)=>{
+    const g={};all.forEach(x=>(g[cle(x)]=g[cle(x)]||[]).push(x));
+    return `<div class="card"><h3>${titre}</h3>`+Object.entries(g).map(([k,l])=>{const c=l.filter(aCout),b=benef(l);return `<div class="pl"><span>${esc(k)}<div class="sub">${l.length} vente(s) · ${eur(l.reduce((t,x)=>t+num(x.price),0))}</div></span><span class="num">${c.length?`<b class="${b>=0?'pos':'neg'}">${eur(b)}</b><div class="sub">bénéfice sur ${c.length}</div>`:'<span class="sub">coût inconnu</span>'}</span></div>`}).join('')+'</div>';
+  };
+  if(!all.length)return comptesSeg()+'<div class="empty">Aucune vente.</div>';
+  return comptesSeg()+bloc('Par type d\'article',x=>categorie(x.name))+bloc('Par compte',x=>x.account);
+}
+
+
+
+
+/* ---------- Achat SHEIN automatique, arrivée, prix conseillé, objectif ---------- */
+const article=id=>{for(const o of S.orders){const i=o.items.find(i=>i.id===id);if(i)return i}};
+function ajouterAchat(x,date){
+  if(article(x.itemId))return;
+  if(!aCout(x)){const v=prompt('Prix payé sur SHEIN (€) pour « '+x.name+' » ?');if(v===null||v.trim()==='')return;x.cost=num(v)}
+  const d=date||new Date().toISOString().slice(0,10);
+  let o=S.orders.find(o=>o.auto&&o.date===d);
+  if(!o){o={id:uid(),auto:1,supplier:'SHEIN',date:d,shipping:0,customs:0,items:[]};S.orders.push(o)}
+  const i={id:uid(),name:x.name,price:num(x.cost),planned:num(x.price),account:x.account,real:null,soldDate:null,received:false};
+  o.items.push(i);x.itemId=i.id;x.autoItem=1;
+}
+function retirerAchat(x){
+  if(!x.autoItem)return;
+  S.orders.forEach(o=>o.items=o.items.filter(i=>i.id!==x.itemId));
+  S.orders=S.orders.filter(o=>!o.auto||o.items.length);
+  x.itemId='';x.autoItem=0;
+}
+const jour=d=>d.split('-').reverse().slice(0,2).join('/');
+const tardif=x=>x.arrivee&&x.deadline&&(x.step==='acommander'||x.step==='commande')&&x.arrivee>x.deadline.slice(0,10);
+function retard(x){return tardif(x)?`<div class="loss">📦 Arrivée SHEIN prévue le ${jour(x.arrivee)}, après la date d'envoi du ${jour(x.deadline.slice(0,10))} : prolonger ou annuler</div>`:''}
+let envFiltre='tous';
+function prixMin(){
+  const c=num(document.getElementById('pc_cout').value),m=num(document.getElementById('pc_type').value);
+  document.getElementById('pc_res').textContent=c?eur(c*m):'-';
+}
+function setObjectif(v){S.objectif=num(v);save();render()}
+function cartesOutils(b){
+  const o=num(S.objectif),pct=o?Math.max(0,Math.min(100,Math.round(b/o*100))):0;
+  return `<div class="card"><h3>Objectif de bénéfice</h3><label class="sub">Montant visé ce mois (€)</label><input inputmode="decimal" value="${o||''}" placeholder="ex. 200" onchange="setObjectif(this.value)">
+  ${o?`<div class="bar"><i style="width:${pct}%"></i></div><div class="sub">${eur(b)} sur ${eur(o)} · ${pct} %</div>`:''}</div>
+  <div class="card"><h3>Prix de vente minimum</h3><div class="g2"><div><label class="sub">Prix SHEIN (€)</label><input id="pc_cout" inputmode="decimal" oninput="prixMin()"></div><div><label class="sub">Article</label><select id="pc_type" onchange="prixMin()"><option value="2">Sac (×2)</option><option value="3">Autre (×3)</option></select></div></div>
+  <div class="pl" style="margin-top:8px"><span>À vendre au moins</span><b id="pc_res" class="pos">-</b></div></div>`;
+}
+
+
+
+/* ---------- À envoyer ---------- */
+const STEPS=[['acommander','À commander'],['commande','Commandé'],['recu','Reçu'],['envoye','Envoyé']];
+function delai(d){
+  if(!d)return{t:'sans date',c:''};
+  const h=(new Date(d)-new Date())/36e5;
+  const dt=new Date(d).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',' à');
+  if(h<0)return{t:'en retard · '+dt,c:'late'};
+  if(h<72)return{t:'avant le '+dt+' ('+(h<24?Math.ceil(h)+' h':Math.ceil(h/24)+' j')+')',c:'late'};
+  if(h<24*7)return{t:'avant le '+dt,c:'soon'};
+  return{t:'avant le '+dt,c:''};
+}
+function vSend(){
+  const all=S.sales.filter(x=>compte==='tous'||x.account===compte);
+  const todo=all.filter(x=>x.step!=='envoye').sort((a,b)=>(a.deadline||'9').localeCompare(b.deadline||'9'));
+  const done=all.filter(x=>x.step==='envoye');
+  const tot=todo.reduce((t,x)=>t+num(x.price),0);
+  let h=comptesSeg();
+  h+=`<div class="card"><div class="kpis"><div class="kpi"><span>À envoyer</span><b>${todo.length}</b></div><div class="kpi"><span>À commander</span><b>${todo.filter(x=>x.step==='acommander').length}</b></div><div class="kpi"><span>Montant</span><b>${eur(tot)}</b></div></div></div>`;
+  const achats=todo.filter(x=>x.step==='acommander');
+  h+=`<div class="seg"><button class="${envFiltre==='tous'?'on':''}" onclick="envFiltre='tous';render()">Toutes</button><button class="${envFiltre==='achat'?'on':''}" onclick="envFiltre='achat';render()">À commander (${achats.length})</button></div>`;
+  if(envFiltre==='achat'){
+    const inc=achats.filter(x=>!aCout(x)).length;
+    h+=`<div class="card"><div class="pl"><span>Total à payer sur SHEIN<div class="sub">${inc?inc+' article(s) sans prix, non compté(s)':'tous les prix connus'}</div></span><b>${eur(achats.reduce((t,x)=>t+num(x.cost),0))}</b></div></div>`;
+  }
+  if(!todo.length)h+=`<div class="empty">Rien à envoyer. Appuie sur + pour ajouter une vente.</div>`;
+  h+=(envFiltre==='achat'?achats:todo).map(x=>{const d=delai(x.deadline);return `<div class="card sale"><h3><span onclick="editSale('${x.id}')">${esc(x.name)}</span><b>${eur(num(x.price))}</b></h3>
+  <div class="sub">${esc(x.account)}${x.buyer?' · '+esc(x.buyer):''}</div>
+  <div class="${d.c}">${d.t}</div>${x.note?`<div class="sub">${esc(x.note)}</div>`:''}${perte(x)}${retard(x)}
+  <div class="act">${x.url&&x.step==='acommander'?`<a href="${esc(x.url)}" target="_blank" rel="noopener">🔗 Commander SHEIN</a>`:''}<button onclick="copierMsg(this)">💬 Copier le message de délai</button></div>
+  <div class="st">${STEPS.map(st=>`<button class="${x.step===st[0]?'on':''}" onclick="setStep('${x.id}','${st[0]}')">${st[1]}</button>`).join('')}</div></div>`}).join('');
+  if(done.length&&envFiltre==='tous')h+=`<div class="sub" style="margin:14px 4px 6px">Déjà envoyés (${done.length})</div>`+done.map(x=>`<div class="card"><div class="pl"><span onclick="editSale('${x.id}')">✅ ${esc(x.name)}<div class="sub">${esc(x.account)}${x.buyer?' · '+esc(x.buyer):''}</div></span><b>${eur(num(x.price))}</b></div></div>`).join('');
+  return h;
+}
+function setStep(id,st){
+  const x=S.sales.find(x=>x.id===id);x.step=st;
+  if(st==='acommander')retirerAchat(x);else ajouterAchat(x);
+  const i=article(x.itemId);
+  if(i){
+    if(st==='envoye'){i.real=num(x.price);i.soldDate=new Date().toISOString().slice(0,10)}
+    else{i.real=null;i.soldDate=null;i.received=false}
+  }
+  save();render();
+}
+function editSale(id){
+  const x=id?S.sales.find(x=>x.id===id):{account:compte==='tous'?S.comptes[0]:compte,step:'acommander',name:'',buyer:'',price:'',cost:'',url:'',arrivee:'',deadline:'',note:'',itemId:''};
+  const opts=[];S.orders.forEach(o=>o.items.forEach(i=>{if(!sold(i)||i.id===x.itemId)opts.push(`<option value="${i.id}" ${i.id===x.itemId?'selected':''}>${esc(i.name)} (${esc(i.account||'')})</option>`)}));
+  document.getElementById('modal').innerHTML=`<div class="modal" onclick="if(event.target===this)close_()"><div class="sheet">
+  <h3>${id?'Modifier la vente':'Nouvelle vente à envoyer'}</h3>
+  <label>Article vendu</label><input id="s_name" value="${esc(x.name)}">
+  <div class="g2"><div><label>Compte</label><select id="s_acc">${optsComptes(x.account)}</select></div><div><label>Prix de vente (€)</label><input id="s_price" inputmode="decimal" value="${x.price}"></div></div>
+  <div class="g2"><div><label>Acheteur</label><input id="s_buyer" value="${esc(x.buyer)}"></div><div><label>Envoyer avant</label><input id="s_dl" type="datetime-local" value="${x.deadline||''}"></div></div>
+  <div class="g2"><div><label>Coût SHEIN (€)</label><input id="s_cost" inputmode="decimal" value="${x.cost??''}"></div><div><label>Lien SHEIN</label><input id="s_url" type="url" value="${esc(x.url)}"></div></div>
+  <label>Arrivée SHEIN prévue</label><input id="s_arr" type="date" value="${x.arrivee||''}">
+  <label>Note (facultatif)</label><input id="s_note" value="${esc(x.note)}">
+  <label>Article du stock lié (le prix réel se remplit à l'envoi)</label><select id="s_item"><option value="">Aucun</option>${opts.join('')}</select>
+  <button class="btn" onclick="saveSale(${id?`'${id}'`:'null'})">Enregistrer</button>
+  ${id?`<button class="btn sec" style="color:var(--r)" onclick="delSale('${id}')">Supprimer</button>`:''}
+  <button class="btn sec" onclick="close_()">Annuler</button></div></div>`;
+}
+function saveSale(id){
+  const g=k=>document.getElementById(k).value;
+  const name=g('s_name').trim();if(!name){alert("Donne le nom de l'article.");return}
+  const o={id:id||uid(),name,account:g('s_acc'),price:num(g('s_price')),cost:g('s_cost').trim()===''?'':num(g('s_cost')),url:/^https:\/\//.test(g('s_url').trim())?g('s_url').trim():'',buyer:g('s_buyer').trim(),deadline:g('s_dl'),note:g('s_note').trim(),arrivee:g('s_arr'),itemId:g('s_item'),step:'acommander'};
+  if(id){const old=S.sales.find(x=>x.id===id);o.step=old.step;o.autoItem=old.autoItem&&o.itemId===old.itemId?1:0;S.sales[S.sales.indexOf(old)]=o}else S.sales.push(o);
+  save();close_();render();
+}
+function delSale(id){if(confirm('Supprimer cette vente ?')){S.sales=S.sales.filter(x=>x.id!==id);save();close_();render()}}
+
+/* ---------- Stock ---------- */
+function vStock(){
+  const all=allItems();
+  const enStock=all.filter(a=>!sold(a.i)), vendus=all.filter(a=>sold(a.i));
+  const list=filtre==='stock'?enStock:vendus;
+  const val=enStock.reduce((s,a)=>s+num(a.i.planned),0);
+  const cout=enStock.reduce((s,a)=>s+revient(a.o,a.i),0);
+  let h=comptesSeg();
+  h+=`<div class="seg"><button class="${filtre==='stock'?'on':''}" onclick="filtre='stock';render()">En stock (${enStock.length})</button><button class="${filtre==='vendu'?'on':''}" onclick="filtre='vendu';render()">Vendus (${vendus.length})</button></div>`;
+  h+=`<div class="card"><div class="kpis"><div class="kpi"><span>Articles</span><b>${enStock.length}</b></div><div class="kpi"><span>Coût stock</span><b>${eur(cout)}</b></div><div class="kpi"><span>Valeur prévue</span><b>${eur(val)}</b></div></div></div>`;
+  if(!list.length)return h+`<div class="empty">${S.orders.length?'Aucun article ici.':'Aucune commande. Appuie sur + pour ajouter la première.'}</div>`;
+  h+=`<div class="card"><div class="row head"><span>Article</span><span class="num">Revient</span><span class="num">Prévu</span><span class="num">Réel</span></div>`;
+  h+=list.map(({o,i})=>`<div class="row"><div class="n" onclick="editItem('${o.id}','${i.id}')">${esc(i.name)}<small>${esc(o.supplier)} · ${esc(i.account||'')}</small></div><span class="num">${eur(revient(o,i))}</span><span class="num pos">${eur(num(i.planned))}</span><input class="real" inputmode="decimal" value="${sold(i)?i.real:''}" placeholder="vendu ?" onchange="setReal('${o.id}','${i.id}',this.value)">${sold(i)?`<button class="pay ${i.received?'ok':''}" onclick="toggleRecu('${o.id}','${i.id}')">${i.received?'✅ Argent reçu':'⏳ Argent en attente (toucher quand reçu)'}</button>`:''}</div>`).join('');
+  return h+'</div>';
+}
+function toggleRecu(oid,iid){const i=S.orders.find(o=>o.id===oid).items.find(i=>i.id===iid);i.received=!i.received;save();render()}
+function setReal(oid,iid,v){
+  const i=S.orders.find(o=>o.id===oid).items.find(i=>i.id===iid);
+  i.real=String(v).trim()===''?null:num(v);
+  if(i.real!==null&&!i.soldDate)i.soldDate=new Date().toISOString().slice(0,10);
+  if(i.real===null){i.soldDate=null;i.received=false}
+  save();render();
+}
+
+/* ---------- Trésorerie ---------- */
+function vTreso(){
+  const orders=S.orders.filter(o=>compte==='tous'||o.items.some(i=>i.account===compte));
+  const all=allItems();
+  const sub=all.map(({o,i})=>({o,i}));
+  const depense=sub.reduce((s,a)=>s+num(a.i.price)+extra(a.o),0);
+  const vendus=sub.filter(a=>sold(a.i));
+  const encaisse=vendus.filter(a=>a.i.received).reduce((s,a)=>s+num(a.i.real),0);
+  const attente=vendus.filter(a=>!a.i.received).reduce((s,a)=>s+num(a.i.real),0);
+  const solde=encaisse-depense;
+  const benReel=sub.filter(a=>sold(a.i)).reduce((s,a)=>s+num(a.i.real)-revient(a.o,a.i),0);
+  const rest=sub.filter(a=>!sold(a.i));
+  const stockCout=rest.reduce((s,a)=>s+revient(a.o,a.i),0);
+  const stockVal=rest.reduce((s,a)=>s+num(a.i.planned),0);
+  const benEst=benReel+(stockVal-stockCout);
+  const c=n=>n>=0?'pos':'neg';
+  let h=comptesSeg();
+  h+=`<div class="card"><h3>Trésorerie</h3><div class="sub">Argent sorti et rentré, tous articles confondus</div>
+  <div class="kpis"><div class="kpi"><span>Dépensé</span><b>${eur(depense)}</b></div><div class="kpi"><span>Encaissé</span><b>${eur(encaisse)}</b></div><div class="kpi"><span>En attente</span><b style="color:#a8690a">${eur(attente)}</b></div></div>
+  <div class="pl"><span>Solde (encaissé moins dépensé)</span><b class="${c(solde)}">${eur(solde)}</b></div>
+  <div class="pl"><span>Bénéfice réel (articles vendus)</span><b class="${c(benReel)}">${eur(benReel)}</b></div>
+  <div class="pl"><span>Argent immobilisé dans le stock</span><b>${eur(stockCout)}</b></div>
+  <div class="pl"><span>Revente prévue du stock</span><b>${eur(stockVal)}</b></div>
+  <div class="pl"><span>Bénéfice estimé si tout se vend</span><b class="${c(benEst)}">${eur(benEst)}</b></div></div>`;
+  const wl=S.comptes.filter(a=>compte==='tous'||compte===a);
+  const tA=wl.reduce((t,a)=>t+num(S.wallets[a].attente),0),tD=wl.reduce((t,a)=>t+num(S.wallets[a].dispo),0);
+  h+=`<div class="card"><h3>Porte-monnaie Vinted</h3><div class="sub">Relevé à la main, à mettre à jour</div>`+wl.map(a=>{const W=S.wallets[a];return `<div style="margin-top:12px"><b>${a}</b> <span class="sub">relevé du ${fdate(W.date)}</span><div class="g2"><div><label class="sub">En attente (€)</label><input inputmode="decimal" value="${W.attente}" onchange="setWallet('${a}','attente',this.value)"></div><div><label class="sub">Disponible (€)</label><input inputmode="decimal" value="${W.dispo}" onchange="setWallet('${a}','dispo',this.value)"></div></div></div>`}).join('')+`<div class="pl" style="margin-top:12px"><span>Total en attente</span><b style="color:#a8690a">${eur(tA)}</b></div><div class="pl"><span>Total disponible pour retrait</span><b class="pos">${eur(tD)}</b></div></div>`;
+  // par mois : dépenses par date de commande, encaissements par date de vente
+  const mois={};
+  const add=(d,k,v)=>{const m=(d||'').slice(0,7)||'sans date';(mois[m]=mois[m]||{dep:0,enc:0})[k]+=v};
+  sub.forEach(({o,i})=>{});
+  const seen=new Set();
+  sub.forEach(({o,i})=>{add(o.date,'dep',num(i.price)+extra(o));if(sold(i))add(i.soldDate,'enc',num(i.real))});
+  const keys=Object.keys(mois).sort().reverse();
+  if(keys.length){
+    h+=`<div class="card"><h3>Par mois</h3>`+keys.map(k=>{const m=mois[k],s=m.enc-m.dep;const lab=k==='sans date'?k:k.split('-').reverse().join('/');return `<div class="pl"><span>${lab}<div class="sub">dépensé ${eur(m.dep)} · encaissé ${eur(m.enc)}</div></span><b class="${c(s)}">${eur(s)}</b></div>`}).join('')+`</div>`;
+  }
+  h+=`<div class="card"><h3>Sauvegarde</h3><div class="sub">Tes données sont dans ce navigateur. Exporte un fichier pour ne rien perdre ou les passer d'un appareil à l'autre.</div>
+  <button class="btn dark" onclick="exporter()">Exporter la sauvegarde</button>
+  <button class="btn sec" onclick="document.getElementById('imp').click()">Importer une sauvegarde</button>
+  <input type="file" id="imp" accept=".json" hidden onchange="importer(this)"></div>`+reglages();
+  return h;
+}
+function setWallet(a,k,v){S.wallets[a][k]=num(v);S.wallets[a].date=new Date().toISOString().slice(0,10);save();render()}
+const optsComptes=sel=>S.comptes.map(c=>`<option ${c===sel?'selected':''}>${esc(c)}</option>`).join('');
+function renommer(k,v){
+  v=v.trim();const a=S.comptes[k];if(!v||v===a||S.comptes.includes(v))return render();
+  S.comptes[k]=v;S.wallets[v]=S.wallets[a];delete S.wallets[a];
+  S.sales.forEach(x=>{if(x.account===a)x.account=v});S.orders.forEach(o=>o.items.forEach(i=>{if(i.account===a)i.account=v}));
+  if(compte===a)compte=v;save();render();
+}
+function reglages(){return `<div class="card"><h3>Réglages</h3>${S.comptes.map((c,k)=>`<label class="sub">Nom du compte ${k+1}</label><input value="${esc(c)}" onchange="renommer(${k},this.value)">`).join('')}
+  <label class="sub">Message de délai à copier</label><textarea rows="5" style="width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:9px" onchange="S.msg=this.value;save()">${esc(S.msg||MSG_DEF)}</textarea></div>`}
+function exporter(){
+  const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);
+  a.download='drop-shein-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+}
+function importer(inp){
+  const f=inp.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.orders))throw 0;
+    if(confirm('Remplacer tes données actuelles par cette sauvegarde ?')){S=d;save();location.reload()}}
+    catch(e){alert('Fichier non valide.')}};
+  r.readAsText(f);
+}
+
+/* ---------- Commandes ---------- */
+function vCmd(){
+  if(!S.orders.length)return `<div class="empty">Aucune commande. Appuie sur + pour ajouter la première.</div>`;
+  return [...S.orders].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(o=>{
+    const s=stats(o),c=n=>n>=0?'pos':'neg';
+    return `<div class="card"><h3><span>${esc(o.supplier)}</span><b>${eur(s.paid)}</b></h3>
+    <div class="sub">${fdate(o.date)} · ${s.n} article${s.n>1?'s':''} · ${s.nSold} vendu${s.nSold>1?'s':''}</div>
+    <div class="kpis"><div class="kpi"><span>Coût revient</span><b>${eur(s.paid)}</b></div><div class="kpi"><span>Revente est.</span><b>${eur(s.est)}</b></div><div class="kpi"><span>Bénéf. est.</span><b class="${c(s.benEst)}">${eur(s.benEst)}</b></div><div class="kpi"><span>Revente réelle</span><b>${eur(s.real)}</b></div><div class="kpi"><span>Bénéf. réel</span><b class="${c(s.benReel)}">${eur(s.benReel)}</b></div></div>
+    <div class="sub">🚚 Livraison : ${eur(num(o.shipping))} · 🧾 Douane/TVA : ${eur(num(o.customs))} → ${eur(extra(o))}/article</div>
+    <button class="btn sec" onclick="editOrder('${o.id}')">✏️ Modifier</button></div>`}).join('');
+}
+
+/* ---------- Formulaires ---------- */
+function close_(){document.getElementById('modal').innerHTML=''}
+document.getElementById('fab').onclick=()=>tab==='send'?editSale(null):editOrder(null);
+function lineHtml(i){return `<div class="line"><input placeholder="Article" value="${esc(i?.name)}" data-k="name"><input inputmode="decimal" placeholder="Payé €" value="${i?.price??''}" data-k="price"><input inputmode="decimal" placeholder="Prévu €" value="${i?.planned??''}" data-k="planned"></div>`}
+function editOrder(id){
+  const o=id?S.orders.find(o=>o.id===id):{supplier:'SHEIN',date:new Date().toISOString().slice(0,10),shipping:'',customs:'',items:[]};
+  window._o=o;
+  document.getElementById('modal').innerHTML=`<div class="modal" onclick="if(event.target===this)close_()"><div class="sheet">
+  <h3>${id?'Modifier la commande':'Nouvelle commande'}</h3>
+  <div class="g2"><div><label>Fournisseur</label><input id="f_sup" value="${esc(o.supplier)}"></div><div><label>Date</label><input id="f_date" type="date" value="${o.date||''}"></div></div>
+  <div class="g2"><div><label>Livraison (€)</label><input id="f_ship" inputmode="decimal" value="${o.shipping}"></div><div><label>Douane / TVA (€)</label><input id="f_cus" inputmode="decimal" value="${o.customs}"></div></div>
+  <label>Compte Vinted par défaut</label><select id="f_acc">${optsComptes(o.items[0]?.account)}</select>
+  <label>Articles (nom, prix payé, prix de vente prévu)</label><div id="lines">${(o.items.length?o.items:[null,null]).map(lineHtml).join('')}</div>
+  <button class="btn sec" onclick="document.getElementById('lines').insertAdjacentHTML('beforeend',lineHtml(null))">+ Ajouter une ligne</button>
+  <button class="btn" onclick="saveOrder(${id?`'${id}'`:'null'})">Enregistrer</button>
+  ${id?`<button class="btn sec" style="color:var(--r)" onclick="delOrder('${id}')">Supprimer la commande</button>`:''}
+  <button class="btn sec" onclick="close_()">Annuler</button></div></div>`;
+}
+function saveOrder(id){
+  const old=id?S.orders.find(o=>o.id===id):null;
+  const acc=document.getElementById('f_acc').value;
+  const lines=[...document.querySelectorAll('#lines .line')].map(l=>{
+    const g=k=>l.querySelector(`[data-k=${k}]`).value;return{name:g('name').trim(),price:num(g('price')),planned:num(g('planned'))}
+  }).filter(l=>l.name);
+  if(!lines.length){alert('Ajoute au moins un article.');return}
+  // garder id, prix réel et compte des articles déjà existants (même rang)
+  const items=lines.map((l,k)=>{const p=old?.items[k];return{id:p?.id||uid(),account:p?.account||acc,real:p?.real??null,soldDate:p?.soldDate||null,...l}});
+  const o={id:id||uid(),supplier:document.getElementById('f_sup').value.trim()||'SHEIN',date:document.getElementById('f_date').value,shipping:num(document.getElementById('f_ship').value),customs:num(document.getElementById('f_cus').value),items};
+  if(old)S.orders[S.orders.indexOf(old)]=o;else S.orders.push(o);
+  save();close_();render();
+}
+function delOrder(id){if(confirm('Supprimer cette commande et ses articles ?')){S.orders=S.orders.filter(o=>o.id!==id);save();close_();render()}}
+function editItem(oid,iid){
+  const o=S.orders.find(o=>o.id===oid),i=o.items.find(i=>i.id===iid);
+  document.getElementById('modal').innerHTML=`<div class="modal" onclick="if(event.target===this)close_()"><div class="sheet"><h3>${esc(i.name)}</h3>
+  <div class="g2"><div><label>Prix payé (€)</label><input id="e_p" inputmode="decimal" value="${i.price}"></div><div><label>Prix prévu (€)</label><input id="e_pl" inputmode="decimal" value="${i.planned}"></div></div>
+  <label>Compte Vinted</label><select id="e_a">${optsComptes(i.account)}</select>
+  <div class="sub" style="margin-top:8px">Coût de revient avec livraison et douane : ${eur(revient(o,i))}</div>
+  <button class="btn" onclick="saveItem('${oid}','${iid}')">Enregistrer</button>
+  <button class="btn sec" onclick="close_()">Annuler</button></div></div>`;
+}
+function saveItem(oid,iid){
+  const i=S.orders.find(o=>o.id===oid).items.find(i=>i.id===iid);
+  i.price=num(document.getElementById('e_p').value);i.planned=num(document.getElementById('e_pl').value);i.account=document.getElementById('e_a').value;
+  save();close_();render();
+}
+render();
+</script>
+</body>
+</html>
