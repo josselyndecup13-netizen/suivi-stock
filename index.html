@@ -142,6 +142,8 @@ function vHome(){
   h+=`<div class="card"><h3>Urgent</h3><div class="sub">À envoyer dans les 5 jours</div>${urg.length?urg.map(x=>{const d=delai(x.deadline);return `<div class="pl" onclick="go('send')"><span>${esc(x.name)}<div class="sub">${esc(x.account)} · ${esc(x.buyer)}</div><div class="${d.c}">${d.t}</div></span><b>${eur(num(x.price))}</b></div>`}).join(''):'<div class="empty">Rien d\'urgent.</div>'}</div>`;
   const tard=todo.filter(tardif);
   if(tard.length)h+=`<div class="card"><h3>Arrivent trop tard (${tard.length})</h3><div class="sub">Livraison SHEIN après la date d'envoi</div>${tard.map(x=>`<div class="pl" onclick="go('send')"><span>${esc(x.name)}<div class="sub">${esc(x.account)} · ${esc(x.buyer)}</div></span><span class="late">${jour(x.arrivee)} > ${jour(x.deadline.slice(0,10))}</span></div>`).join('')}</div>`;
+  const ep=todo.filter(epuise);
+  if(ep.length)h+=`<div class="card"><h3>Épuisés sur SHEIN (${ep.length})</h3>${ep.map(x=>`<div class="pl" onclick="go('send')"><span>${esc(x.name)}<div class="sub">${esc(x.account)} · ${esc(x.buyer)}</div></span><span class="late">vérifié le ${jour(x.stock.date)}</span></div>`).join('')}</div>`;
   if(pertes.length)h+=`<div class="card"><h3>Ventes à perte</h3>${pertes.map(x=>`<div style="margin-top:8px"><b>${esc(x.name)}</b>${perte(x)}</div>`).join('')}</div>`;
   h+=cartesOutils(b);
   return h;
@@ -181,6 +183,15 @@ const jour=d=>d.split('-').reverse().slice(0,2).join('/');
 const tardif=x=>x.arrivee&&x.deadline&&(x.step==='acommander'||x.step==='commande')&&x.arrivee>x.deadline.slice(0,10);
 function retard(x){return tardif(x)?`<div class="loss">📦 Arrivée SHEIN prévue le ${jour(x.arrivee)}, après la date d'envoi du ${jour(x.deadline.slice(0,10))} : prolonger ou annuler</div>`:''}
 let envFiltre='tous';
+const epuise=x=>x.step==='acommander'&&x.stock&&!x.stock.ok;
+function stockSh(x){
+  if(x.step!=='acommander')return'';
+  if(!x.url)return `<div class="sub">Stock SHEIN : ajoute le lien (touche le nom de l'article)</div>`;
+  const v=x.stock,etat=v?(v.ok?'✅ En stock':'❌ Épuisé')+' · vérifié le '+jour(v.date):'pas encore vérifié';
+  return `${epuise(x)?'<div class="loss">❌ Épuisé sur SHEIN : annuler la vente ou trouver le même article ailleurs</div>':''}<div class="sub">Stock SHEIN : ${etat}</div>
+  <div class="act"><a href="${esc(x.url)}" target="_blank" rel="noopener">🔎 Voir le stock</a><button style="background:var(--gbg);color:var(--g)" onclick="setStock('${x.id}',true)">En stock</button><button style="background:#fde8ea;color:var(--r)" onclick="setStock('${x.id}',false)">Épuisé</button></div>`;
+}
+function setStock(id,ok){S.sales.find(x=>x.id===id).stock={ok,date:new Date().toISOString().slice(0,10)};save();render()}
 function prixMin(){
   const c=num(document.getElementById('pc_cout').value),m=num(document.getElementById('pc_type').value);
   document.getElementById('pc_res').textContent=c?eur(c*m):'-';
@@ -223,7 +234,7 @@ function vSend(){
   if(!todo.length)h+=`<div class="empty">Rien à envoyer. Appuie sur + pour ajouter une vente.</div>`;
   h+=(envFiltre==='achat'?achats:todo).map(x=>{const d=delai(x.deadline);return `<div class="card sale"><h3><span onclick="editSale('${x.id}')">${esc(x.name)}</span><b>${eur(num(x.price))}</b></h3>
   <div class="sub">${esc(x.account)}${x.buyer?' · '+esc(x.buyer):''}</div>
-  <div class="${d.c}">${d.t}</div>${x.note?`<div class="sub">${esc(x.note)}</div>`:''}${perte(x)}${retard(x)}
+  <div class="${d.c}">${d.t}</div>${x.note?`<div class="sub">${esc(x.note)}</div>`:''}${perte(x)}${retard(x)}${stockSh(x)}
   <div class="act">${x.url&&x.step==='acommander'?`<a href="${esc(x.url)}" target="_blank" rel="noopener">🔗 Commander SHEIN</a>`:''}<button onclick="copierMsg(this)">💬 Copier le message de délai</button></div>
   <div class="st">${STEPS.map(st=>`<button class="${x.step===st[0]?'on':''}" onclick="setStep('${x.id}','${st[0]}')">${st[1]}</button>`).join('')}</div></div>`}).join('');
   if(done.length&&envFiltre==='tous')h+=`<div class="sub" style="margin:14px 4px 6px">Déjà envoyés (${done.length})</div>`+done.map(x=>`<div class="card"><div class="pl"><span onclick="editSale('${x.id}')">✅ ${esc(x.name)}<div class="sub">${esc(x.account)}${x.buyer?' · '+esc(x.buyer):''}</div></span><b>${eur(num(x.price))}</b></div></div>`).join('');
@@ -259,7 +270,7 @@ function saveSale(id){
   const g=k=>document.getElementById(k).value;
   const name=g('s_name').trim();if(!name){alert("Donne le nom de l'article.");return}
   const o={id:id||uid(),name,account:g('s_acc'),price:num(g('s_price')),cost:g('s_cost').trim()===''?'':num(g('s_cost')),url:/^https:\/\//.test(g('s_url').trim())?g('s_url').trim():'',buyer:g('s_buyer').trim(),deadline:g('s_dl'),note:g('s_note').trim(),arrivee:g('s_arr'),itemId:g('s_item'),step:'acommander'};
-  if(id){const old=S.sales.find(x=>x.id===id);o.step=old.step;o.autoItem=old.autoItem&&o.itemId===old.itemId?1:0;S.sales[S.sales.indexOf(old)]=o}else S.sales.push(o);
+  if(id){const old=S.sales.find(x=>x.id===id);o.step=old.step;o.stock=old.url===o.url?old.stock:undefined;o.autoItem=old.autoItem&&o.itemId===old.itemId?1:0;S.sales[S.sales.indexOf(old)]=o}else S.sales.push(o);
   save();close_();render();
 }
 function delSale(id){if(confirm('Supprimer cette vente ?')){S.sales=S.sales.filter(x=>x.id!==id);save();close_();render()}}
