@@ -252,11 +252,11 @@ function setStep(id,st){
   save();render();
 }
 function editSale(id){
-  const x=id?S.sales.find(x=>x.id===id):{account:compte==='tous'?S.comptes[0]:compte,step:'acommander',name:'',buyer:'',price:'',cost:'',url:'',arrivee:'',deadline:'',note:'',itemId:''};
+  const x=id?S.sales.find(x=>x.id===id):{account:compte==='tous'?S.comptes[0]:compte,step:'acommander',name:'',buyer:'',price:'',cost:'',url:'',arrivee:'',deadline:dans5j(),note:'',itemId:''};
   const opts=[];S.orders.forEach(o=>o.items.forEach(i=>{if(!sold(i)||i.id===x.itemId)opts.push(`<option value="${i.id}" ${i.id===x.itemId?'selected':''}>${esc(i.name)} (${esc(i.account||'')})</option>`)}));
   document.getElementById('modal').innerHTML=`<div class="modal" onclick="if(event.target===this)close_()"><div class="sheet">
   <h3>${id?'Modifier la vente':'Nouvelle vente à envoyer'}</h3>
-  <label>Article vendu</label><input id="s_name" value="${esc(x.name)}">
+  ${id?'':listeDeja()}<label>Article vendu</label><input id="s_name" value="${esc(x.name)}">
   <div class="g2"><div><label>Compte</label><select id="s_acc">${optsComptes(x.account)}</select></div><div><label>Prix de vente (€)</label><input id="s_price" inputmode="decimal" value="${x.price}"></div></div>
   <div class="g2"><div><label>Acheteur</label><input id="s_buyer" value="${esc(x.buyer)}"></div><div><label>Envoyer avant</label><input id="s_dl" type="datetime-local" value="${x.deadline||''}"></div></div>
   <div class="g2"><div><label>Coût SHEIN (€)</label><input id="s_cost" inputmode="decimal" value="${x.cost??''}"></div><div><label>Lien SHEIN</label><input id="s_url" type="url" value="${esc(x.url)}"></div></div>
@@ -266,6 +266,14 @@ function editSale(id){
   <button class="btn" onclick="saveSale(${id?`'${id}'`:'null'})">Enregistrer</button>
   ${id?`<button class="btn sec" style="color:var(--r)" onclick="delSale('${id}')">Supprimer</button>`:''}
   <button class="btn sec" onclick="close_()">Annuler</button></div></div>`;
+}
+const dans5j=()=>{const d=new Date(Date.now()+5*864e5);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
+const dejaVendus=()=>{const m=new Map();S.sales.forEach(x=>m.set(x.name+'|'+x.account,x));return [...m.values()].sort((a,b)=>a.name.localeCompare(b.name))};
+function listeDeja(){const l=dejaVendus();return l.length?`<label>Article déjà vendu (remplit tout seul)</label><select onchange="remplir(this.value)"><option value="">Nouvel article</option>${l.map(x=>`<option value="${x.id}">${esc(x.name)} · ${eur(num(x.price))} · ${esc(x.account)}</option>`).join('')}</select>`:''}
+function remplir(id){
+  const x=S.sales.find(x=>x.id===id);if(!x)return;
+  const set=(k,v)=>document.getElementById(k).value=v??'';
+  set('s_name',x.name);set('s_acc',x.account);set('s_price',x.price);set('s_cost',x.cost);set('s_url',x.url);
 }
 function saveSale(id){
   const g=k=>document.getElementById(k).value;
@@ -359,6 +367,13 @@ function rappelSauvegarde(){
   if(j!==null&&j<7)return'';
   return `<div class="card"><h3>💾 Pense à sauvegarder</h3><div class="sub">${j===null?'Aucune sauvegarde faite depuis cette appli.':'Dernière sauvegarde il y a '+j+' jours.'} Une fois par semaine, pour ne rien perdre.</div><button class="btn" onclick="exporter()">Exporter la sauvegarde</button></div>`;
 }
+function ajouterVentes(d){
+  const cle=x=>[x.account,x.buyer,num(x.price),x.deadline?.slice(0,10)].join('|').toLowerCase();
+  const vus=new Set(S.sales.flatMap(x=>[x.id,cle(x)]));
+  let n=0;(d.sales||[]).forEach(x=>{if(vus.has(x.id)||vus.has(cle(x)))return;vus.add(x.id);vus.add(cle(x));S.sales.push({step:'acommander',itemId:'',...x,id:x.id||uid()});n++});
+  for(const [c,w] of Object.entries(d.wallets||{})){if(S.wallets[c])S.wallets[c]=w}
+  save();render();alert(n+' nouvelle(s) vente(s) ajoutée(s).');
+}
 function exporter(){
   S.export=new Date().toISOString();save();setTimeout(render,500);
   const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
@@ -368,7 +383,7 @@ function exporter(){
 function importer(inp){
   const f=inp.files[0];if(!f)return;
   const r=new FileReader();
-  r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.orders))throw 0;
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(d.ajout){ajouterVentes(d);return}if(!Array.isArray(d.orders))throw 0;
     if(confirm('Remplacer tes données actuelles par cette sauvegarde ?')){S=d;save();location.reload()}}
     catch(e){alert('Fichier non valide.')}};
   r.readAsText(f);
