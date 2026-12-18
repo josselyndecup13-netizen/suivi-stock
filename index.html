@@ -139,6 +139,7 @@ function vHome(){
   let h=comptesSeg();
   h+=`<div class="card"><div class="kpis"><div class="kpi"><span>Disponible</span><b class="pos">${eur(dispo)}</b></div><div class="kpi"><span>En attente</span><b style="color:#a8690a">${eur(att)}</b></div><div class="kpi"><span>À envoyer</span><b>${todo.length}</b></div></div>
   <div class="pl"><span>Bénéfice des ventes<div class="sub">${inconnus?inconnus+' vente(s) sans coût SHEIN, non comptée(s)':'toutes les ventes comptées'}</div></span><b class="${b>=0?'pos':'neg'}">${eur(b)}</b></div></div>`;
+  h+=rappelSauvegarde();
   h+=`<div class="card"><h3>Urgent</h3><div class="sub">À envoyer dans les 5 jours</div>${urg.length?urg.map(x=>{const d=delai(x.deadline);return `<div class="pl" onclick="go('send')"><span>${esc(x.name)}<div class="sub">${esc(x.account)} · ${esc(x.buyer)}</div><div class="${d.c}">${d.t}</div></span><b>${eur(num(x.price))}</b></div>`}).join(''):'<div class="empty">Rien d\'urgent.</div>'}</div>`;
   const tard=todo.filter(tardif);
   if(tard.length)h+=`<div class="card"><h3>Arrivent trop tard (${tard.length})</h3><div class="sub">Livraison SHEIN après la date d'envoi</div>${tard.map(x=>`<div class="pl" onclick="go('send')"><span>${esc(x.name)}<div class="sub">${esc(x.account)} · ${esc(x.buyer)}</div></span><span class="late">${jour(x.arrivee)} > ${jour(x.deadline.slice(0,10))}</span></div>`).join('')}</div>`;
@@ -352,7 +353,14 @@ function renommer(k,v){
 }
 function reglages(){return `<div class="card"><h3>Réglages</h3>${S.comptes.map((c,k)=>`<label class="sub">Nom du compte ${k+1}</label><input value="${esc(c)}" onchange="renommer(${k},this.value)">`).join('')}
   <label class="sub">Message de délai à copier</label><textarea rows="5" style="width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:9px" onchange="S.msg=this.value;save()">${esc(S.msg||MSG_DEF)}</textarea></div>`}
+function rappelSauvegarde(){
+  if(!S.sales.length&&!S.orders.length)return'';
+  const j=S.export?Math.floor((Date.now()-new Date(S.export))/864e5):null;
+  if(j!==null&&j<7)return'';
+  return `<div class="card"><h3>💾 Pense à sauvegarder</h3><div class="sub">${j===null?'Aucune sauvegarde faite depuis cette appli.':'Dernière sauvegarde il y a '+j+' jours.'} Une fois par semaine, pour ne rien perdre.</div><button class="btn" onclick="exporter()">Exporter la sauvegarde</button></div>`;
+}
 function exporter(){
+  S.export=new Date().toISOString();save();setTimeout(render,500);
   const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(b);
   a.download='drop-shein-'+new Date().toISOString().slice(0,10)+'.json';a.click();
