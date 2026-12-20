@@ -239,6 +239,8 @@ function vSend(){
   <div class="act">${x.url&&x.step==='acommander'?`<a href="${esc(x.url)}" target="_blank" rel="noopener">🔗 Commander SHEIN</a>`:''}<button onclick="copierMsg(this)">💬 Copier le message de délai</button></div>
   <div class="st">${STEPS.map(st=>`<button class="${x.step===st[0]?'on':''}" onclick="setStep('${x.id}','${st[0]}')">${st[1]}</button>`).join('')}</div></div>`}).join('');
   if(done.length&&envFiltre==='tous')h+=`<div class="sub" style="margin:14px 4px 6px">Déjà envoyés (${done.length})</div>`+done.map(x=>`<div class="card"><div class="pl"><span onclick="editSale('${x.id}')">✅ ${esc(x.name)}<div class="sub">${esc(x.account)}${x.buyer?' · '+esc(x.buyer):''}</div></span><b>${eur(num(x.price))}</b></div></div>`).join('');
+  const an=(S.annulees||[]).filter(x=>compte==='tous'||x.account===compte);
+  if(an.length&&envFiltre==='tous')h+=`<div class="sub" style="margin:14px 4px 6px">Annulées (${an.length})</div><div class="card">${an.map(x=>`<div class="pl"><span>❌ ${esc(x.name)}<div class="sub">${esc(x.account)}${x.buyer?' · '+esc(x.buyer):''}</div></span><b>${eur(num(x.price))}</b></div>`).join('')}</div>`;
   return h;
 }
 function setStep(id,st){
@@ -369,10 +371,14 @@ function rappelSauvegarde(){
 }
 function ajouterVentes(d){
   const cle=x=>[x.account,x.buyer,num(x.price),x.deadline?.slice(0,10)].join('|').toLowerCase();
-  const vus=new Set(S.sales.flatMap(x=>[x.id,cle(x)]));
+  const vus=new Set([...S.sales,...(S.annulees||[])].flatMap(x=>[x.id,cle(x)]));
   let n=0;(d.sales||[]).forEach(x=>{if(vus.has(x.id)||vus.has(cle(x)))return;vus.add(x.id);vus.add(cle(x));S.sales.push({step:'acommander',itemId:'',...x,id:x.id||uid()});n++});
   for(const [c,w] of Object.entries(d.wallets||{})){if(S.wallets[c])S.wallets[c]=w}
-  save();render();alert(n+' nouvelle(s) vente(s) ajoutée(s).');
+  let na=0,ne=0;
+  S.annulees=S.annulees||[];
+  (d.annuler||[]).forEach(id=>{const k=S.sales.findIndex(x=>x.id===id);if(k<0)return;S.annulees.push(S.sales.splice(k,1)[0]);na++});
+  (d.envoyer||[]).forEach(id=>{const x=S.sales.find(x=>x.id===id);if(!x||x.step==='envoye')return;x.step='envoye';if(aCout(x))ajouterAchat(x);const i=article(x.itemId);if(i){i.real=num(x.price);i.soldDate=d.date||null}ne++});
+  save();render();alert(n+' vente(s) ajoutée(s), '+na+' annulée(s), '+ne+' marquée(s) envoyée(s).');
 }
 function exporter(){
   S.export=new Date().toISOString();save();setTimeout(render,500);
