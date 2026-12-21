@@ -380,11 +380,17 @@ function ajouterVentes(d){
   (d.envoyer||[]).forEach(id=>{const x=S.sales.find(x=>x.id===id);if(!x||x.step==='envoye')return;x.step='envoye';if(aCout(x))ajouterAchat(x);const i=article(x.itemId);if(i){i.real=num(x.price);i.soldDate=d.date||null}ne++});
   save();render();alert(n+' vente(s) ajoutée(s), '+na+' annulée(s), '+ne+' marquée(s) envoyée(s).');
 }
-function exporter(){
-  S.export=new Date().toISOString();save();setTimeout(render,500);
+async function exporter(){
+  const nom='drop-shein-'+new Date().toISOString().slice(0,10)+'.json';
   const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
+  const f=new File([b],nom,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){
+    try{await navigator.share({files:[f],title:nom});S.export=new Date().toISOString();save();setTimeout(render,500);return}
+    catch(e){if(e&&e.name==='AbortError')return}
+  }
+  S.export=new Date().toISOString();save();setTimeout(render,500);
   const a=document.createElement('a');a.href=URL.createObjectURL(b);
-  a.download='drop-shein-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+  a.download=nom;a.click();
 }
 function importer(inp){
   const f=inp.files[0];if(!f)return;
