@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Drop SHEIN">
-<meta name="theme-color" content="#16161a">
+<meta name="theme-color" content="#0a1226">
 <title>Suivi du drop SHEIN</title>
 <style>
 :root{--bg:#f7f5f2;--card:#fff;--ink:#16161a;--mut:#6e665f;--chip:#f0ece7;--g:#137a50;--gbg:#e2f5ec;--r:#c22f45;--rbg:#fdeaec;--a:#805300;--abg:#fff0c9;--line:#ebe6e0;--p:#cc4e00;--pbg:#ffeee2}
@@ -90,17 +91,72 @@ nav svg{width:25px;height:25px;margin:0 auto 2px}
 #toast{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:612px;margin:auto;z-index:8;background:#16161a;color:#fff;border-radius:12px;padding:6px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}
 #toast[hidden]{display:none}
 #toast button{border:0;background:none;color:#ffb27d;font-weight:700;padding:10px 0}
+:root{color-scheme:dark;--bg:#0a1226;--card:#141f3a;--ink:#f3f6fc;--mut:#a3afc9;--chip:#202d4d;--g:#4fe0a0;--gbg:#123a33;--r:#ff93a0;--rbg:#44212f;--a:#ffd27a;--abg:#40351c;--line:#26345a;--p:#ff8f45;--pbg:#3b2822;--noir:#1c0f06}
+body{background:var(--bg);padding-bottom:calc(108px + env(safe-area-inset-bottom))}
+header{background:#0a1226f2;padding:calc(14px + env(safe-area-inset-top)) 18px 10px;min-height:72px}
+header b{font-size:29px;letter-spacing:-.02em;line-height:1.1}
+header small{color:var(--mut)}
+#fab{width:48px;height:48px;color:var(--noir)}
+main{padding:8px 14px 20px}
+.card{border:0;border-radius:22px;padding:18px}
+.card h3{font-size:19px}
+button:active,a.btn:active{transform:scale(.98)}
+input,select,textarea,.chips button,.st button{background:#0e1830;border-color:#33436e}
+.btn,.sheet .btn{color:var(--noir);border-radius:14px;padding:13px}
+.btn.soft{color:var(--p)}.btn.sec,.sheet .btn.sec{color:var(--ink)}
+.seg{background:var(--card);border-radius:14px;padding:4px}
+.seg button{border-radius:11px;padding:10px 4px}
+.seg button.on{background:var(--p);color:var(--noir)}
+.chips button.on,.st button.on{background:var(--pbg);border-color:var(--p)}
+.hero{background:linear-gradient(140deg,#ffb066,#ff7a3d 75%);color:var(--noir);padding:20px}
+.hero.nuit{background:linear-gradient(140deg,#2b4c9b,#1b2f66 80%);color:#fff}
+.hero span,.hero .sub{color:inherit;font-size:14px}
+.hero strong{font-size:54px;font-weight:800;color:inherit;margin:4px 0 6px}
+.hero .prevu{font-weight:600}
+.hero .bar{background:#1c0f0633;height:10px}.hero .bar i{background:var(--noir)}
+.duo{display:flex;gap:28px;margin-top:10px}.duo b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.tiles>*{background:var(--card);border:0;border-radius:18px;padding:13px 12px;text-align:left;min-width:0}
+.tiles svg{width:22px;height:22px;margin-bottom:9px;color:var(--p)}
+.tiles span{display:block;font-size:12px;color:var(--mut)}
+.tiles b{font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;background:#2a3757;color:#c3cde4}
+.ic svg{width:25px;height:25px}
+.ic.sac{background:#4a2d20;color:#ffab73}.ic.chaus{background:#1c3b66;color:#86bdff}.ic.vet{background:#3b2a63;color:#c6a8ff}.ic.acc{background:#17443f;color:#6fe3cc}
+.pl.av{align-items:flex-start;justify-content:flex-start}.pl.av>span:nth-child(2){flex:1;min-width:0;font-weight:600}.pl.av .sub{font-weight:400}
+.sh{grid-template-columns:46px 1fr auto}.sh .ic{grid-row:1/3}
+.sh svg{align-self:auto;justify-self:auto;color:inherit}.sh .ic svg{width:25px;height:25px}
+.sh>svg{align-self:end;justify-self:end;color:var(--mut)}
+.sh[aria-expanded=true] .ic svg{transform:none}
+.prog{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:14px 0 12px}
+.prog i{height:5px;border-radius:5px;background:var(--chip)}.prog i.ok{background:var(--p)}
+.sale>.btn{margin-top:0}
+.row{grid-template-columns:46px 1fr 92px}
+.bar.mini{height:7px;margin:9px 0 3px}.bar.mini i.moins{background:var(--r)}
+.vide{display:grid;justify-items:center;gap:10px;text-align:center;color:var(--mut);padding:16px 10px 8px}
+.vide .ic{border-radius:50%;background:var(--gbg);color:var(--g)}
+nav{left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:612px;margin:auto;background:#1a2747;border:1px solid #304070;border-radius:24px;padding:6px}
+nav button{border-radius:18px;padding:8px 0 7px;color:var(--mut)}
+nav button.on{background:var(--pbg);color:var(--p)}
+.rf{fill:#1a2747}
+.sheet{background:var(--card);border-radius:26px 26px 0 0}
+.modal{background:#050a17cc}
+.sheet .cl label{color:var(--ink)}
+#toast{background:#f3f6fc;color:#0a1226;bottom:calc(100px + env(safe-area-inset-bottom))}#toast button{color:#a63f00}
+.sale{scroll-margin-top:calc(88px + env(safe-area-inset-top))}
+.num{text-align:right}
+.card h3+.pl,.card .sub+.pl{margin-top:10px}
 </style>
 </head>
 <body>
-<header><div><b>Drop SHEIN</b><small id="hd"></small></div><button id="fab"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></header>
+<header><div><b id="ti">Accueil</b><small id="hd"></small></div><button id="fab"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></header>
 <main id="main"></main>
 <nav id="nav"></nav>
 <div id="toast" role="status" hidden></div>
 <div id="modal"></div>
 
 <script>
-const KEY='dropShein.v1';
+const KEY='dropShein.v1', VERSION='2026-12-24-nuit';
 let S=load();if(!S.sales)S.sales=[];
 if(!S.comptes)S.comptes=['Compte 1','Compte 2'];
 if(!S.wallets)S.wallets={};
@@ -109,7 +165,7 @@ let tab='home', filtre='stock', argent='treso', compte='tous', ouvert=null;
 const ico=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const TABS=[
  ['home',ico('<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>'),'Accueil'],
- ['send',ico('<path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="17.5" r="2" fill="#fff"/><circle cx="17.5" cy="17.5" r="2" fill="#fff"/>'),'Envois'],
+ ['send',ico('<path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="17.5" r="2" class="rf"/><circle cx="17.5" cy="17.5" r="2" class="rf"/>'),'Envois'],
  ['stock',ico('<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>'),'Stock'],
  ['argent',ico('<path d="M4 7h15a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 7l11-3v3"/><circle cx="16" cy="13.5" r="1"/>'),'Argent']];
 const CHEV=ico('<path d="M6 9l6 6 6-6"/>');
@@ -165,7 +221,8 @@ function render(){
   const cmd=tab==='stock'&&filtre==='cmd';
   const vue={home:vHome,send:vSend,stock:cmd?vCmd:vStock,argent:argent==='stats'?vStats:vTreso}[tab];
   document.getElementById('main').innerHTML=vues[tab]+(cmd?'':comptesChips())+vue();
-  document.getElementById('hd').textContent=pluriel(allItems().filter(a=>!sold(a.i)).length,'article')+' en stock';
+  document.getElementById('ti').textContent=TABS.find(t=>t[0]===tab)[2];
+  document.getElementById('hd').textContent='Drop SHEIN · '+pluriel(allItems().filter(a=>!sold(a.i)).length,'article')+' en stock';
 }
 function go(t){tab=t;render();scrollTo(0,0)}
 const seg=(v,actif,l)=>`<div class="seg">${l.map(([k,t])=>`<button class="${actif===k?'on':''}" aria-pressed="${actif===k}" onclick="${v}='${k}';render()">${t}</button>`).join('')}</div>`;
@@ -202,25 +259,36 @@ function vHome(){
   const dispo=wl.reduce((t,a)=>t+num(S.wallets[a].dispo),0),att=wl.reduce((t,a)=>t+num(S.wallets[a].attente),0);
   const env=all.filter(envoyee),b=benef(env),prevu=benef(todo),bm=benef(env.filter(x=>moisEnvoi(x)===auj().slice(0,7))),inconnus=all.filter(x=>!aCout(x)).length,sans=all.filter(x=>aCout(x)&&!couponCompte(x)).length,o=num(S.objectif),pct=o?Math.max(0,Math.min(100,Math.round(bm/o*100))):0;
   const l=todo.filter(x=>presse(x)||tardif(x)||epuise(x)||enPerte(x));
-  return `<div class="card hero"><span>Bénéfice gagné, ventes envoyées</span><strong class="${b>=0?'pos':'neg'}">${eur(b)}</strong>
-  ${todo.length?`<div style="margin-bottom:4px"><b>${prevu<0?'- ':'+ '}${eur(Math.abs(prevu))}</b> prévus si tout part</div>`:''}
-  ${inconnus?`<div class="sub">${pluriel(inconnus,'vente')} sans coût SHEIN, non ${inconnus>1?'comptées':'comptée'}</div>`:''}
-  ${sans?`<div class="sub">Coupon pas encore compté pour ${pluriel(sans,'vente')}</div>`:''}${S.orders.some(o=>!aPaye(o))?`<button class="lien" onclick="filtre='cmd';go('stock')">Indiquer le total payé sur SHEIN</button>`:''}
+  const notes=[inconnus?pluriel(inconnus,'vente')+' sans coût SHEIN':'',sans?'coupon non compté pour '+pluriel(sans,'vente'):''].filter(Boolean).join(', ');
+  const der=env.slice().sort((x,y)=>(y.sentDate||achatDe(y)?.i.soldDate||'').localeCompare(x.sentDate||achatDe(x)?.i.soldDate||'')).slice(0,3);
+  return `<div class="card hero"><span>Bénéfice gagné</span><strong>${eur(b)}</strong>
+  ${todo.length?`<div class="prevu">${prevu<0?'- ':'+ '}${eur(Math.abs(prevu))} prévus si tout part</div>`:''}
   ${o?`<div class="bar"><i style="width:${pct}%"></i></div><div class="sub">${eur(bm)} sur ${eur(o)} en ${nomMois(auj().slice(0,7))} (${pct} %)</div>`:''}
-  <div class="kpis"><div class="kpi"><span>Disponible</span><b>${eur(dispo)}</b></div><div class="kpi"><span>En attente</span><b>${eur(att)}</b></div><div class="kpi"><span>À envoyer</span><b>${todo.length}</b></div></div></div>
-  <div class="card"><h3>À traiter${l.length?` (${l.length})`:''}</h3>${l.length?l.slice(0,5).map(x=>`<button class="pl" onclick="voirVente('${x.id}')"><span>${esc(x.name)}<div class="sub">${esc(x.account)}${x.buyer?' · '+esc(x.buyer):''}</div>${etiquettes(x)}</span><b>${eur(num(x.price))}</b></button>`).join('')+(l.length>5?`<button class="lien" onclick="envFiltre='tous';go('send')">Voir tous les envois</button>`:''):'<div class="empty">Rien d\'urgent.</div>'}</div>`+cartesOutils()+rappelSauvegarde();
+  ${notes?`<div class="sub">${notes[0].toUpperCase()+notes.slice(1)}</div>`:''}</div>
+  <div class="tiles"><button onclick="go('argent')">${TABS[3][1]}<span>Disponible</span><b>${eur(dispo)}</b></button><button onclick="go('argent')">${ico('<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3 2"/>')}<span>En attente</span><b>${eur(att)}</b></button><button onclick="go('send')">${TABS[1][1]}<span>À envoyer</span><b>${todo.length}</b></button></div>
+  <div class="card"><h3>À traiter${l.length?` (${l.length})`:''}</h3>${l.length?l.slice(0,5).map(x=>`<button class="pl av" onclick="voirVente('${x.id}')">${tuile(x.name)}<span>${esc(x.name)}<div class="sub">${esc(x.account)}${x.buyer?' · '+esc(x.buyer):''}</div>${etiquettes(x)}</span><b>${eur(num(x.price))}</b></button>`).join('')+(l.length>5?`<button class="lien" onclick="envFiltre='tous';go('send')">Voir tous les envois</button>`:''):`<div class="vide"><span class="ic">${ico('<path d="M5 12.500l4.500 4.500L19 7.500"/>')}</span>Rien d'urgent, tout est à jour.</div>`}</div>${der.length?`<div class="card"><h3>Derniers envois</h3>${der.map(x=>`<button class="pl av" onclick="editSale('${x.id}')">${tuile(x.name)}<span>${esc(x.name)}<div class="sub">${esc(x.account)}</div></span><b>${eur(num(x.price))}</b></button>`).join('')}</div>`:''}`+cartesOutils()+rappelSauvegarde();
 }
-const categorie=n=>/sac|cabas/i.test(n)?'Sacs':/botte|basket|chaussure/i.test(n)?'Chaussures':/débardeur|legging|robe|manteau|veste|doudoune|pull/i.test(n)?'Vêtements':/chapka|ceinture|bonnet/i.test(n)?'Accessoires':'Autres';
+const categorie=n=>/sac|cabas|pochette/i.test(n)?'Sacs':/botte|basket|chaussure/i.test(n)?'Chaussures':/chapka|ceinture|bonnet|casquette/i.test(n)?'Accessoires':/débardeur|legging|robe|manteau|veste|doudoune|pull|haut|top\b|cardigan|gilet|jupe|short|blouse|chemise|pantalon/i.test(n)?'Vêtements':'Autres';
+const DESSINS={
+ Sacs:['sac','<path d="M5 9h14l1 11H4zM8.5 9V7a3.5 3.5 0 0 1 7 0v2"/>'],
+ Chaussures:['chaus','<path d="M8 3h6v8l5 3.5c1 .7 1 1.5 1 3.5H8zM8 18v3M20 18H8M8 7h6"/>'],
+ 'Vêtements':['vet','<path d="M9 4L4 7l1.5 4L8 10v10h8V10l2.500 1L20 7l-5-3a3 3 0 0 1-6 0z"/>'],
+ Accessoires:['acc','<path d="M3 9h6M15 9h6M3 15h6M15 15h6M3 9v6M21 9v6"/><rect x="9" y="7" width="6" height="10" rx="1.500"/><path d="M12 12h3"/>'],
+ Autres:['','<path d="M4 12V5a1 1 0 0 1 1-1h7l8 8-8 8z"/><circle cx="8.500" cy="8.500" r="1"/>']};
+const dessin=c=>`<span class="ic ${DESSINS[c][0]}">${ico(DESSINS[c][1])}</span>`;
+const tuile=n=>dessin(categorie(n));
+const barre=(v,max)=>`<div class="bar mini"><i class="${v<0?'moins':''}" style="width:${max?Math.max(2,Math.round(Math.abs(v)/max*100)):0}%"></i></div>`;
 function vStats(){
   const all=S.sales.filter(x=>compte==='tous'||x.account===compte);
   const bloc=(titre,cle)=>{
     const g={};all.forEach(x=>(g[cle(x)]=g[cle(x)]||[]).push(x));
-    return `<div class="card"><h3>${titre}</h3>`+Object.entries(g).map(([k,l])=>{const c=l.filter(aCout),b=benef(l);return `<div class="pl"><span>${esc(k)}<div class="sub">${pluriel(l.length,'vente')} · ${eur(l.reduce((t,x)=>t+num(x.price),0))}</div></span><span class="num">${c.length?`<b class="${b>=0?'pos':'neg'}">${eur(b)}</b><div class="sub">bénéfice sur ${c.length}</div>`:'<span class="sub">coût inconnu</span>'}</span></div>`}).join('')+'</div>';
+    const mx=Math.max(...Object.values(g).map(l=>Math.abs(benef(l))));
+    return `<div class="card"><h3>${titre}</h3>`+Object.entries(g).map(([k,l])=>{const c=l.filter(aCout),b=benef(l);return `<div class="pl av">${DESSINS[k]?dessin(k):`<span class="ic">${esc(k[0].toUpperCase())}</span>`}<span>${esc(k)}<div class="sub">${pluriel(l.length,'vente')} · ${eur(l.reduce((t,x)=>t+num(x.price),0))}</div>${c.length?barre(b,mx):''}</span><span class="num">${c.length?`<b class="${b>=0?'pos':'neg'}">${eur(b)}</b><div class="sub">bénéfice sur ${c.length}</div>`:'<span class="sub">coût inconnu</span>'}</span></div>`}).join('')+'</div>';
   };
   if(!all.length)return '<div class="empty">Aucune vente.</div>';
   const m={};all.filter(envoyee).forEach(x=>(m[moisEnvoi(x)]=m[moisEnvoi(x)]||[]).push(x));
   const cles=Object.keys(m).sort().reverse();
-  const parMois=`<div class="card"><h3>Bénéfice par mois</h3><div class="sub">Ventes envoyées seulement</div>${cles.length?cles.map(k=>{const b=benef(m[k]),c=m[k].filter(aCout).length;return `<div class="pl"><span style="text-transform:capitalize">${nomMois(k)}<div class="sub" style="text-transform:none">${pluriel(m[k].length,'vente')}${c<m[k].length?`, ${m[k].length-c} sans coût SHEIN`:''}</div></span>${c?`<b class="${b>=0?'pos':'neg'}">${eur(b)}</b>`:'<span class="sub">coût inconnu</span>'}</div>`}).join(''):'<div class="empty">Aucune vente envoyée.</div>'}</div><div class="titre">Toutes les ventes, envoyées ou en cours</div>`;
+  const parMois=`<div class="card"><h3>Bénéfice par mois</h3><div class="sub">Ventes envoyées seulement</div>${cles.length?cles.map(k=>{const b=benef(m[k]),c=m[k].filter(aCout).length;return `<div class="pl"><span style="text-transform:capitalize;flex:1">${nomMois(k)}<div class="sub" style="text-transform:none">${pluriel(m[k].length,'vente')}${c<m[k].length?`, ${m[k].length-c} sans coût SHEIN`:''}</div>${c?barre(b,Math.max(...cles.map(k=>Math.abs(benef(m[k]))))):''}</span>${c?`<b class="${b>=0?'pos':'neg'}">${eur(b)}</b>`:'<span class="sub">coût inconnu</span>'}</div>`}).join(''):'<div class="empty">Aucune vente envoyée.</div>'}</div><div class="titre">Toutes les ventes, envoyées ou en cours</div>`;
   return parMois+bloc('Par type d\'article',x=>categorie(x.name))+bloc('Par compte',x=>x.account);
 }
 
@@ -293,7 +361,8 @@ function delai(d){
 }
 function carteVente(x){
   const o=ouvert===x.id;
-  return `<div class="card sale" id="v_${x.id}"><button class="sh" aria-expanded="${o}" onclick="deplier('${x.id}')"><span class="t">${esc(x.name)}</span><span class="p">${eur(num(x.price))}</span><span><span class="sub">${esc(x.account)}${x.buyer?' · '+esc(x.buyer):''}${x.step==='acommander'?'':' · '+STEPS.find(s=>s[0]===x.step)[1]}</span>${etiquettes(x)}</span>${CHEV}</button>
+  return `<div class="card sale" id="v_${x.id}"><button class="sh" aria-expanded="${o}" onclick="deplier('${x.id}')">${tuile(x.name)}<span class="t">${esc(x.name)}</span><span class="p">${eur(num(x.price))}</span><span><span class="sub">${esc(x.account)}${x.buyer?' · '+esc(x.buyer):''}${x.step==='acommander'?'':' · '+STEPS.find(s=>s[0]===x.step)[1]}</span>${etiquettes(x)}</span>${CHEV}</button>
+  <div class="prog" aria-hidden="true">${STEPS.map((s,k)=>`<i class="${k<=STEPS.findIndex(s=>s[0]===x.step)?'ok':''}"></i>`).join('')}</div>
   ${suivant(x)}
   ${o?`<div class="det">${x.deadline?`<div class="sub">À envoyer avant le ${quand(x.deadline)}</div>`:''}${x.note?`<div class="sub">${esc(x.note)}</div>`:''}${perte(x)}${retard(x)}${stockSh(x)}
   <div><div class="lab">Étape</div><div class="st">${STEPS.map(st=>`<button class="${x.step===st[0]?'on':''}" onclick="setStep('${x.id}','${st[0]}')">${st[1]}</button>`).join('')}</div></div>
@@ -312,9 +381,9 @@ function vSend(){
   const l=envFiltre==='achat'?achats:todo;
   if(!l.length)h+=`<div class="empty">${envFiltre==='achat'?'Rien à commander.':'Rien à envoyer. Appuie sur + pour ajouter une vente.'}</div>`;
   h+=l.map(carteVente).join('');
-  if(done.length&&envFiltre==='tous')h+=`<div class="titre">Déjà envoyés (${done.length})</div><div class="card">${done.map(x=>`<button class="pl" onclick="editSale('${x.id}')"><span>${esc(x.name)}<div class="sub">${esc(x.account)}${x.buyer?' · '+esc(x.buyer):''}</div></span><b>${eur(num(x.price))}</b></button>`).join('')}</div>`;
+  if(done.length&&envFiltre==='tous')h+=`<div class="titre">Déjà envoyés (${done.length})</div><div class="card">${done.map(x=>`<button class="pl av" onclick="editSale('${x.id}')">${tuile(x.name)}<span>${esc(x.name)}<div class="sub">${esc(x.account)}${x.buyer?' · '+esc(x.buyer):''}</div></span><b>${eur(num(x.price))}</b></button>`).join('')}</div>`;
   const an=(S.annulees||[]).filter(x=>compte==='tous'||x.account===compte);
-  if(an.length&&envFiltre==='tous')h+=`<div class="titre">Annulées (${an.length})</div><div class="card">${an.map(x=>`<div class="pl"><span>${esc(x.name)}<div class="sub">${esc(x.account)}${x.buyer?' · '+esc(x.buyer):''}</div></span><b>${eur(num(x.price))}</b></div>`).join('')}</div>`;
+  if(an.length&&envFiltre==='tous')h+=`<div class="titre">Annulées (${an.length})</div><div class="card">${an.map(x=>`<div class="pl av">${tuile(x.name)}<span>${esc(x.name)}<div class="sub">${esc(x.account)}${x.buyer?' · '+esc(x.buyer):''}</div></span><b>${eur(num(x.price))}</b></div>`).join('')}</div>`;
   return h;
 }
 function commander(id){
@@ -389,7 +458,7 @@ function vStock(){
   const list=stock?enStock:vendus,som=(l,f)=>l.reduce((s,a)=>s+f(a),0),cout=som(list,a=>revient(a.o,a.i)),val=som(list,a=>num(stock?a.i.planned:a.i.real));
   if(!list.length)return `<div class="empty">${S.orders.length?'Aucun article ici.':'Aucune commande. Appuie sur + pour ajouter la première.'}</div>`;
   let h=`<div class="card"><div class="kpis nu"><div class="kpi"><span>Articles</span><b>${list.length}</b></div><div class="kpi"><span>Coût</span><b>${eur(cout)}</b></div><div class="kpi"><span>${stock?'Revente prévue':'Vendu'}</span><b>${eur(val)}</b></div></div></div><div class="card">`;
-  h+=list.map(({o,i})=>`<div class="row"><button class="n" onclick="editItem('${o.id}','${i.id}')">${esc(i.name)}<small>${esc(i.account||o.supplier)}</small><small>Revient à ${eur(revient(o,i))}, prévu ${eur(num(i.planned))}</small></button><input class="real" aria-label="Prix vendu" inputmode="decimal" value="${sold(i)?i.real:''}" placeholder="Vendu €" onchange="setReal('${o.id}','${i.id}',this.value)">${sold(i)?`<button class="pay ${i.received?'ok':''}" onclick="toggleRecu('${o.id}','${i.id}')">${i.received?'Argent reçu':'Argent en attente (toucher quand reçu)'}</button>`:''}</div>`).join('');
+  h+=list.map(({o,i})=>`<div class="row">${tuile(i.name)}<button class="n" onclick="editItem('${o.id}','${i.id}')">${esc(i.name)}<small>${esc(i.account||o.supplier)}</small><small>Revient à ${eur(revient(o,i))}, prévu ${eur(num(i.planned))}</small></button><input class="real" aria-label="Prix vendu" inputmode="decimal" value="${sold(i)?i.real:''}" placeholder="Vendu €" onchange="setReal('${o.id}','${i.id}',this.value)">${sold(i)?`<button class="pay ${i.received?'ok':''}" onclick="toggleRecu('${o.id}','${i.id}')">${i.received?'Argent reçu':'Argent en attente (toucher quand reçu)'}</button>`:''}</div>`).join('');
   return h+'</div>';
 }
 function toggleRecu(oid,iid){const i=S.orders.find(o=>o.id===oid).items.find(i=>i.id===iid);i.received=!i.received;save();render()}
@@ -418,6 +487,8 @@ function vTreso(){
   const benEst=benReel+(stockVal-stockCout);
   const c=n=>n>=0?'pos':'neg';
   let h='';
+  const wv=S.comptes.filter(a=>compte==='tous'||compte===a),sD=wv.reduce((t,a)=>t+num(S.wallets[a].dispo),0),sA=wv.reduce((t,a)=>t+num(S.wallets[a].attente),0);
+  h+=`<div class="card hero nuit"><span>Argent sur Vinted</span><strong>${eur(sD+sA)}</strong><div class="duo"><div><span>Disponible</span><b>${eur(sD)}</b></div><div><span>En attente</span><b>${eur(sA)}</b></div></div></div>`;
   h+=`<div class="card"><h3>Trésorerie</h3><div class="sub">Argent sorti et rentré, tous articles confondus</div>
   <div class="kpis"><div class="kpi"><span>Dépensé</span><b>${eur(depense)}</b></div><div class="kpi"><span>Encaissé</span><b>${eur(encaisse)}</b></div><div class="kpi"><span>En attente</span><b class="wait">${eur(attente)}</b></div></div>
   <div class="pl"><span>Solde (encaissé moins dépensé)</span><b class="${c(solde)}">${eur(solde)}</b></div>
@@ -552,6 +623,16 @@ function saveItem(oid,iid){
   i.price=num(document.getElementById('e_p').value);i.planned=num(document.getElementById('e_pl').value);i.account=document.getElementById('e_a').value;
   save();close_();render();
 }
+// à l'ouverture : si une version plus récente est en ligne, l'appli se recharge seule (les données restent)
+async function nouvelleVersion(){
+  if(location.protocol!=='https:'||document.visibilityState!=='visible')return;
+  try{
+    const t=await(await fetch(location.pathname,{cache:'reload'})).text(),v=(t.match(/VERSION='([^']+)'/)||[])[1];
+    const occupe=document.getElementById('modal').innerHTML||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
+    if(v&&v!==VERSION&&!occupe&&sessionStorage.getItem('maj')!==v){sessionStorage.setItem('maj',v);location.reload()}
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',nouvelleVersion);nouvelleVersion();
 render();
 </script>
 </body>
