@@ -7,6 +7,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Drop SHEIN">
 <meta name="theme-color" content="#0a1226">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Suivi du drop SHEIN</title>
 <style>
 :root{--bg:#f7f5f2;--card:#fff;--ink:#16161a;--mut:#6e665f;--chip:#f0ece7;--g:#137a50;--gbg:#e2f5ec;--r:#c22f45;--rbg:#fdeaec;--a:#805300;--abg:#fff0c9;--line:#ebe6e0;--p:#cc4e00;--pbg:#ffeee2}
@@ -146,6 +149,17 @@ nav button.on{background:var(--pbg);color:var(--p)}
 .sale{scroll-margin-top:calc(88px + env(safe-area-inset-top))}
 .num{text-align:right}
 .card h3+.pl,.card .sub+.pl{margin-top:10px}
+.ann{display:grid;grid-template-columns:46px 1fr auto;gap:4px 12px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
+.ann:first-child{border:0;padding-top:0}.ann:last-child{padding-bottom:0}
+.ann .n{border:0;background:none;padding:0;text-align:left;font-weight:600;line-height:1.3;min-width:0}
+.ann .n .sub{font-weight:400;margin-top:3px}
+.ann .d{display:grid;justify-items:end;gap:8px;white-space:nowrap}.ann .d b{font-size:17px}
+.ann .d button{border:0;border-radius:11px;padding:9px 12px;font-size:14px;font-weight:700;background:var(--pbg);color:var(--p)}
+.feu{display:flex;gap:12px;align-items:center;border-radius:18px;padding:13px 16px;margin-bottom:12px;background:var(--gbg);color:var(--g);font-weight:600}.feu.att{background:var(--abg);color:var(--a)}
+.feu svg{width:24px;height:24px;flex:none}
+nav button{font-size:11.5px}
+.deux{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.card.pl{background:var(--card);border:0;padding:16px 18px;align-items:center}
 </style>
 </head>
 <body>
@@ -156,15 +170,17 @@ nav button.on{background:var(--pbg);color:var(--p)}
 <div id="modal"></div>
 
 <script>
-const KEY='dropShein.v1', VERSION='2026-12-24-nuit';
+const KEY='dropShein.v1', VERSION='2026-12-24-annonces';
 let S=load();if(!S.sales)S.sales=[];
 if(!S.comptes)S.comptes=['Compte 1','Compte 2'];
 if(!S.wallets)S.wallets={};
 S.comptes.forEach(c=>{if(!S.wallets[c])S.wallets[c]={attente:0,dispo:0,date:''}});
-let tab='home', filtre='stock', argent='treso', compte='tous', ouvert=null;
+let tab='home', filtre='stock', argent='treso', compte='tous', ouvert=null, annVue='pret', annVendue=null;
+if(!S.annonces)S.annonces=[];
 const ico=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const TABS=[
  ['home',ico('<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>'),'Accueil'],
+ ['ann',ico('<path d="M4 12V5a1 1 0 0 1 1-1h7l8 8-8 8z"/><circle cx="8.500" cy="8.500" r="1"/>'),'Annonces'],
  ['send',ico('<path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="17.5" r="2" class="rf"/><circle cx="17.5" cy="17.5" r="2" class="rf"/>'),'Envois'],
  ['stock',ico('<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>'),'Stock'],
  ['argent',ico('<path d="M4 7h15a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 7l11-3v3"/><circle cx="16" cy="13.5" r="1"/>'),'Argent']];
@@ -212,14 +228,15 @@ function allItems(){
 
 function render(){
   document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" ${tab===t[0]?'aria-current="page"':''} onclick="go('${t[0]}')">${t[1]}${t[2]}</button>`).join('');
-  const f=document.getElementById('fab');f.hidden=tab==='argent';f.setAttribute('aria-label',tab==='stock'?'Ajouter une commande':'Ajouter une vente');
+  const f=document.getElementById('fab');f.hidden=tab==='argent';f.setAttribute('aria-label',tab==='stock'?'Ajouter une commande':tab==='ann'?'Ajouter une annonce':'Ajouter une vente');
   const achats=S.sales.filter(x=>x.step==='acommander'&&(compte==='tous'||x.account===compte)).length;
   const vues={home:'',
+    ann:seg('annVue',annVue,[['pret','À publier'],['ligne','En ligne']]),
     send:seg('envFiltre',envFiltre,[['tous','Toutes'],['achat',`À commander (${achats})`]]),
     stock:seg('filtre',filtre,[['stock','En stock'],['vendu','Vendus'],['cmd','Commandes']]),
     argent:seg('argent',argent,[['treso','Trésorerie'],['stats','Stats']])};
   const cmd=tab==='stock'&&filtre==='cmd';
-  const vue={home:vHome,send:vSend,stock:cmd?vCmd:vStock,argent:argent==='stats'?vStats:vTreso}[tab];
+  const vue={home:vHome,ann:vAnn,send:vSend,stock:cmd?vCmd:vStock,argent:argent==='stats'?vStats:vTreso}[tab];
   document.getElementById('main').innerHTML=vues[tab]+(cmd?'':comptesChips())+vue();
   document.getElementById('ti').textContent=TABS.find(t=>t[0]===tab)[2];
   document.getElementById('hd').textContent='Drop SHEIN · '+pluriel(allItems().filter(a=>!sold(a.i)).length,'article')+' en stock';
@@ -259,13 +276,15 @@ function vHome(){
   const dispo=wl.reduce((t,a)=>t+num(S.wallets[a].dispo),0),att=wl.reduce((t,a)=>t+num(S.wallets[a].attente),0);
   const env=all.filter(envoyee),b=benef(env),prevu=benef(todo),bm=benef(env.filter(x=>moisEnvoi(x)===auj().slice(0,7))),inconnus=all.filter(x=>!aCout(x)).length,sans=all.filter(x=>aCout(x)&&!couponCompte(x)).length,o=num(S.objectif),pct=o?Math.max(0,Math.min(100,Math.round(bm/o*100))):0;
   const l=todo.filter(x=>presse(x)||tardif(x)||epuise(x)||enPerte(x));
+  const pub=S.annonces.filter(a=>!a.vendu&&!a.enligne&&(compte==='tous'||a.account===compte)).length;
   const notes=[inconnus?pluriel(inconnus,'vente')+' sans coût SHEIN':'',sans?'coupon non compté pour '+pluriel(sans,'vente'):''].filter(Boolean).join(', ');
   const der=env.slice().sort((x,y)=>(y.sentDate||achatDe(y)?.i.soldDate||'').localeCompare(x.sentDate||achatDe(x)?.i.soldDate||'')).slice(0,3);
   return `<div class="card hero"><span>Bénéfice gagné</span><strong>${eur(b)}</strong>
   ${todo.length?`<div class="prevu">${prevu<0?'- ':'+ '}${eur(Math.abs(prevu))} prévus si tout part</div>`:''}
   ${o?`<div class="bar"><i style="width:${pct}%"></i></div><div class="sub">${eur(bm)} sur ${eur(o)} en ${nomMois(auj().slice(0,7))} (${pct} %)</div>`:''}
   ${notes?`<div class="sub">${notes[0].toUpperCase()+notes.slice(1)}</div>`:''}</div>
-  <div class="tiles"><button onclick="go('argent')">${TABS[3][1]}<span>Disponible</span><b>${eur(dispo)}</b></button><button onclick="go('argent')">${ico('<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3 2"/>')}<span>En attente</span><b>${eur(att)}</b></button><button onclick="go('send')">${TABS[1][1]}<span>À envoyer</span><b>${todo.length}</b></button></div>
+  <div class="tiles"><button onclick="go('argent')">${TABS[4][1]}<span>Disponible</span><b>${eur(dispo)}</b></button><button onclick="go('argent')">${ico('<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3 2"/>')}<span>En attente</span><b>${eur(att)}</b></button><button onclick="go('send')">${TABS[2][1]}<span>À envoyer</span><b>${todo.length}</b></button></div>
+  ${pub?`<button class="card pl av" onclick="annVue='pret';go('ann')"><span class="ic sac">${TABS[1][1]}</span><span>${pluriel(pub,'annonce')} à publier<div class="sub">Voir la liste</div></span></button>`:''}
   <div class="card"><h3>À traiter${l.length?` (${l.length})`:''}</h3>${l.length?l.slice(0,5).map(x=>`<button class="pl av" onclick="voirVente('${x.id}')">${tuile(x.name)}<span>${esc(x.name)}<div class="sub">${esc(x.account)}${x.buyer?' · '+esc(x.buyer):''}</div>${etiquettes(x)}</span><b>${eur(num(x.price))}</b></button>`).join('')+(l.length>5?`<button class="lien" onclick="envFiltre='tous';go('send')">Voir tous les envois</button>`:''):`<div class="vide"><span class="ic">${ico('<path d="M5 12.500l4.500 4.500L19 7.500"/>')}</span>Rien d'urgent, tout est à jour.</div>`}</div>${der.length?`<div class="card"><h3>Derniers envois</h3>${der.map(x=>`<button class="pl av" onclick="editSale('${x.id}')">${tuile(x.name)}<span>${esc(x.name)}<div class="sub">${esc(x.account)}</div></span><b>${eur(num(x.price))}</b></button>`).join('')}</div>`:''}`+cartesOutils()+rappelSauvegarde();
 }
 const categorie=n=>/sac|cabas|pochette/i.test(n)?'Sacs':/botte|basket|chaussure/i.test(n)?'Chaussures':/chapka|ceinture|bonnet|casquette/i.test(n)?'Accessoires':/débardeur|legging|robe|manteau|veste|doudoune|pull|haut|top\b|cardigan|gilet|jupe|short|blouse|chemise|pantalon/i.test(n)?'Vêtements':'Autres';
@@ -446,10 +465,59 @@ function saveSale(id){
   const g=k=>document.getElementById(k).value;
   const name=g('s_name').trim();if(!name){alert("Donne le nom de l'article.");return}
   const o={id:id||uid(),name,account:g('s_acc'),price:num(g('s_price')),cost:g('s_cost').trim()===''?'':num(g('s_cost')),url:/^https:\/\//.test(g('s_url').trim())?g('s_url').trim():'',buyer:g('s_buyer').trim(),deadline:g('s_dl'),note:g('s_note').trim(),arrivee:g('s_arr'),itemId:g('s_item'),step:'acommander'};
-  if(id){const old=S.sales.find(x=>x.id===id);o.step=old.step;o.sentDate=old.sentDate;o.stock=old.url===o.url?old.stock:undefined;o.autoItem=old.autoItem&&o.itemId===old.itemId?1:0;S.sales[S.sales.indexOf(old)]=o;const i=o.autoItem&&article(o.itemId);if(i){i.name=o.name;i.price=num(o.cost);i.planned=o.price;i.account=o.account}}else S.sales.push(o);
+  if(id){const old=S.sales.find(x=>x.id===id);o.step=old.step;o.sentDate=old.sentDate;o.stock=old.url===o.url?old.stock:undefined;o.autoItem=old.autoItem&&o.itemId===old.itemId?1:0;S.sales[S.sales.indexOf(old)]=o;const i=o.autoItem&&article(o.itemId);if(i){i.name=o.name;i.price=num(o.cost);i.planned=o.price;i.account=o.account}}else{S.sales.push(o);if(annVendue&&annonce(annVendue))annonce(annVendue).vendu=auj()}
   save();close_();render();
 }
 function delSale(id){if(confirm('Supprimer cette vente ?')){S.sales=S.sales.filter(x=>x.id!==id);save();close_();render()}}
+
+/* ---------- Annonces : à publier, en ligne ---------- */
+const PAUSE=10*6e4;
+const annonce=id=>S.annonces.find(a=>a.id===id);
+let reveil;
+function feu(){
+  const fin=S.dernierePub?new Date(S.dernierePub).getTime()+PAUSE:0,reste=fin-Date.now();
+  clearTimeout(reveil);
+  if(reste<=0)return `<div class="feu">${ico('<path d="M5 12.500l4.500 4.500L19 7.500"/>')}Tu peux publier une annonce</div>`;
+  reveil=setTimeout(()=>{if(tab==='ann'&&!document.getElementById('modal').innerHTML)render()},reste+500);
+  return `<div class="feu att">${ico('<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3 2"/>')}Prochaine annonce à ${new Date(fin).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div>`;
+}
+function depuis(d){const j=Math.floor((Date.now()-new Date(d))/864e5);return j<1?"En ligne aujourd'hui":'En ligne depuis '+pluriel(j,'jour')}
+function vAnn(){
+  const pret=annVue==='pret',l=S.annonces.filter(a=>!a.vendu&&!!a.enligne!==pret&&(compte==='tous'||a.account===compte));
+  if(!pret)l.sort((a,b)=>b.enligne.localeCompare(a.enligne));
+  const h=pret&&l.length?feu():'';
+  if(!l.length)return h+`<div class="empty">${pret?'Rien à publier. Appuie sur + pour ajouter une annonce.':'Aucune annonce en ligne notée ici.'}</div>`;
+  return h+`<div class="titre" style="margin-top:4px">${pluriel(l.length,'annonce')}, ${eur(l.reduce((t,a)=>t+num(a.price),0))} de ventes possibles</div><div class="card">`+l.map(a=>{
+    const c=num(a.cost);
+    return `<div class="ann">${tuile(a.name)}<button class="n" onclick="editAnn('${a.id}')"><span class="deux">${esc(a.name)}</span><div class="sub">${esc(a.account)}</div><div class="sub">${c?`SHEIN ${eur(c)}, ×${(num(a.price)/c).toLocaleString('fr-FR',{maximumFractionDigits:1})}`:'Prix SHEIN à ajouter'}</div>${pret?'':`<div class="sub">${depuis(a.enligne)}</div>`}</button><div class="d"><b>${eur(num(a.price))}</b><button onclick="${pret?'publier':'vendre'}('${a.id}')">${pret?'Publiée':'Vendu'}</button></div></div>`}).join('')+'</div>';
+}
+function publier(id){
+  const avant=JSON.stringify(S),a=annonce(id);a.enligne=new Date().toISOString();S.dernierePub=a.enligne;
+  save();render();toast('Annonce passée en ligne',avant);
+}
+function vendre(id){
+  const a=annonce(id);editSale(null);annVendue=id;
+  for(const [k,v] of [['s_name',a.name],['s_acc',a.account],['s_price',a.price],['s_cost',a.cost],['s_url',a.url]])document.getElementById(k).value=v??'';
+}
+function editAnn(id){
+  const a=id?annonce(id):{account:compte==='tous'?S.comptes[0]:compte,name:'',price:'',cost:'',url:''};
+  document.getElementById('modal').innerHTML=`<div class="modal" onclick="if(event.target===this)close_()"><div class="sheet"><h3>${id?"Modifier l'annonce":'Nouvelle annonce'}</h3>
+  <label for="a_name">Article</label><input id="a_name" value="${esc(a.name)}"><label for="a_acc">Compte</label><select id="a_acc">${optsComptes(a.account)}</select>
+  <div class="g2"><div><label for="a_cost">Prix SHEIN avant coupon (€)</label><input id="a_cost" inputmode="decimal" value="${a.cost??''}"></div><div><label for="a_price">Prix de vente (€)</label><input id="a_price" inputmode="decimal" value="${a.price??''}"></div></div>
+  <label for="a_url">Lien SHEIN</label><input id="a_url" type="url" value="${esc(a.url)}">
+  <button class="btn" onclick="saveAnn(${id?`'${id}'`:'null'})">Enregistrer</button>
+  ${a.url?`<a class="btn sec" href="${esc(a.url)}" target="_blank" rel="noopener">Voir sur SHEIN</a>`:''}
+  ${a.enligne?`<button class="btn sec" onclick="annonce('${id}').enligne=null;save();close_();render()">Remettre à publier</button>`:''}
+  ${id?`<button class="btn sec" style="color:var(--r)" onclick="delAnn('${id}')">Supprimer de la liste</button>`:''}
+  <button class="btn sec" onclick="close_()">Annuler</button></div></div>`;
+}
+function saveAnn(id){
+  const g=k=>document.getElementById(k).value.trim();if(!g('a_name')){alert("Donne le nom de l'article.");return}
+  const o={name:g('a_name'),account:g('a_acc'),cost:g('a_cost')===''?'':num(g('a_cost')),price:num(g('a_price')),url:/^https:\/\//.test(g('a_url'))?g('a_url'):''};
+  if(id)Object.assign(annonce(id),o);else S.annonces.push({id:uid(),enligne:null,...o});
+  save();close_();render();
+}
+function delAnn(id){if(confirm('Supprimer cette annonce de la liste ?')){S.annonces=S.annonces.filter(a=>a.id!==id);save();close_();render()}}
 
 /* ---------- Stock ---------- */
 function vStock(){
@@ -536,11 +604,11 @@ function ajouterVentes(d){
   const vus=new Set([...S.sales,...(S.annulees||[])].flatMap(x=>[x.id,cle(x)]));
   let n=0;(d.sales||[]).forEach(x=>{if(vus.has(x.id)||vus.has(cle(x)))return;vus.add(x.id);vus.add(cle(x));S.sales.push({step:'acommander',itemId:'',...x,id:x.id||uid()});n++});
   for(const [c,w] of Object.entries(d.wallets||{})){if(S.wallets[c])S.wallets[c]=w}
-  let na=0,ne=0;
+  let na=0,ne=0,nn=0;(d.annonces||[]).forEach(a=>{if(annonce(a.id))return;S.annonces.push({enligne:null,...a});nn++});
   S.annulees=S.annulees||[];
   (d.annuler||[]).forEach(id=>{const k=S.sales.findIndex(x=>x.id===id);if(k<0)return;S.annulees.push(S.sales.splice(k,1)[0]);na++});
   (d.envoyer||[]).forEach(id=>{const x=S.sales.find(x=>x.id===id);if(!x||x.step==='envoye')return;x.step='envoye';x.sentDate=d.date||auj();if(aCout(x))ajouterAchat(x);const i=article(x.itemId);if(i){i.real=num(x.price);i.soldDate=d.date||null}ne++});
-  save();render();alert(n+' vente(s) ajoutée(s), '+na+' annulée(s), '+ne+' marquée(s) envoyée(s).');
+  save();render();alert(n+' vente(s) ajoutée(s), '+na+' annulée(s), '+ne+' marquée(s) envoyée(s).'+(nn?' '+nn+' annonce(s) ajoutée(s).':''));
 }
 async function exporter(){
   const nom='drop-shein-'+new Date().toISOString().slice(0,10)+'.json';
@@ -578,8 +646,8 @@ function vCmd(){
 }
 
 /* ---------- Formulaires ---------- */
-function close_(){document.getElementById('modal').innerHTML=''}
-document.getElementById('fab').onclick=()=>tab==='stock'?editOrder(null):editSale(null);
+function close_(){annVendue=null;document.getElementById('modal').innerHTML=''}
+document.getElementById('fab').onclick=()=>tab==='stock'?editOrder(null):tab==='ann'?editAnn(null):editSale(null);
 function lineHtml(i){return `<div class="line"><input placeholder="Article" value="${esc(i?.name)}" data-k="name"><input inputmode="decimal" placeholder="Prix €" value="${i?.price??''}" data-k="price"><input inputmode="decimal" placeholder="Prévu €" value="${i?.planned??''}" data-k="planned"></div>`}
 function editOrder(id){
   const o=id?S.orders.find(o=>o.id===id):{supplier:'SHEIN',date:new Date().toISOString().slice(0,10),shipping:'',customs:'',items:[]};
