@@ -172,7 +172,7 @@ nav button{font-size:11.5px}
 <div id="modal"></div>
 
 <script>
-const KEY='dropShein.v1', VERSION='2026-12-26-prolongations';
+const KEY='dropShein.v1', VERSION='2026-12-26-synchro';
 let S=load();if(!S.sales)S.sales=[];
 if(!S.comptes)S.comptes=['Compte 1','Compte 2'];
 if(!S.wallets)S.wallets={};
@@ -190,7 +190,7 @@ const CHEV=ico('<path d="M6 9l6 6 6-6"/>');
 const pluriel=(n,m)=>n+' '+m+(n>1?'s':'');
 
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{orders:[],sales:[]}}catch(e){return{orders:[]}}}
-function save(){localStorage.setItem(KEY,JSON.stringify(S));cacherToast()}
+function save(){localStorage.setItem(KEY,JSON.stringify(S));cacherToast();planifier()}
 var minuteur;
 function cacherToast(){clearTimeout(minuteur);document.getElementById('toast').hidden=true}
 // message en bas avec « Annuler » : remet les données comme avant l'action
@@ -241,7 +241,7 @@ function render(){
   const vue={home:vHome,ann:vAnn,send:vSend,stock:cmd?vCmd:vStock,argent:argent==='stats'?vStats:vTreso}[tab];
   document.getElementById('main').innerHTML=vues[tab]+(cmd?'':comptesChips())+vue();
   document.getElementById('ti').textContent=TABS.find(t=>t[0]===tab)[2];
-  document.getElementById('hd').textContent='Drop SHEIN · '+pluriel(allItems().filter(a=>!sold(a.i)).length,'article')+' en stock';
+  enTete();
 }
 function go(t){tab=t;render();scrollTo(0,0)}
 const seg=(v,actif,l)=>`<div class="seg">${l.map(([k,t])=>`<button class="${actif===k?'on':''}" aria-pressed="${actif===k}" onclick="${v}='${k}';render()">${t}</button>`).join('')}</div>`;
@@ -604,7 +604,7 @@ function vTreso(){
   if(keys.length){
     h+=`<div class="card"><h3>Par mois</h3>`+keys.map(k=>{const m=mois[k],s=m.enc-m.dep;const lab=k==='sans date'?k:k.split('-').reverse().join('/');return `<div class="pl"><span>${lab}<div class="sub">dépensé ${eur(m.dep)} · encaissé ${eur(m.enc)}</div></span><b class="${c(s)}">${eur(s)}</b></div>`}).join('')+`</div>`;
   }
-  h+=`<div class="card"><h3>Sauvegarde</h3><div class="sub">Tes données sont dans ce navigateur. Exporte un fichier pour ne rien perdre ou les passer d'un appareil à l'autre.</div>
+  h+=carteSync()+`<div class="card"><h3>Sauvegarde</h3><div class="sub">Tes données sont dans ce navigateur. Exporte un fichier pour ne rien perdre ou les passer d'un appareil à l'autre.</div>
   <button class="btn" onclick="exporter()">Exporter la sauvegarde</button>
   <button class="btn sec" onclick="document.getElementById('imp').click()">Importer une sauvegarde</button>
   <input type="file" id="imp" accept=".json" hidden onchange="importer(this)"></div>`+reglages();
@@ -621,7 +621,7 @@ function renommer(k,v){
 function reglages(){return `<div class="card"><h3>Réglages</h3>${S.comptes.map((c,k)=>`<label class="sub">Nom du compte ${k+1}</label><input value="${esc(c)}" onchange="renommer(${k},this.value)">`).join('')}
   <label class="sub">Message de délai à copier</label><textarea rows="5" onchange="S.msg=this.value;save()">${esc(S.msg||MSG_DEF)}</textarea></div>`}
 function rappelSauvegarde(){
-  if(!S.sales.length&&!S.orders.length)return'';
+  if(!S.sales.length&&!S.orders.length||SY.cle)return'';
   const j=S.export?Math.floor((Date.now()-new Date(S.export))/864e5):null;
   if(j!==null&&j<7)return'';
   return `<div class="rappel"><span>${j===null?'Aucune sauvegarde faite depuis cette appli.':'Dernière sauvegarde il y a '+j+' jours.'}</span><button onclick="exporter()">Sauvegarder</button></div>`;
@@ -735,17 +735,152 @@ function saveItem(oid,iid){
   i.price=num(document.getElementById('e_p').value);i.planned=num(document.getElementById('e_pl').value);i.account=document.getElementById('e_a').value;
   save();close_();render();
 }
+/* ---------- Synchronisation : les données vont dans un dépôt GitHub privé ---------- */
+// la clé et la dernière copie synchronisée restent dans ce navigateur, jamais dans les données ni dans la page
+const DEPOT=/\.github\.io$/.test(location.hostname)?location.hostname.split('.')[0]+'/suivi-stock-donnees':'';
+var SY=lireSync(),etatSy='',syEnCours=false,syAttente;
+function lireSync(){try{return JSON.parse(localStorage.getItem('dropShein.sync'))||{}}catch(e){return{}}}
+function garderSync(o){Object.assign(SY,o);localStorage.setItem('dropShein.sync',JSON.stringify(SY))}
+const ETATS={ok:'synchronisé',attente:'à envoyer',envoi:'synchronisation…',reseau:'hors ligne',cle:'clé refusée',droits:'accès refusé',illisible:'données en ligne illisibles',erreur:'GitHub ne répond pas'};
+function etatSync(e){etatSy=e;enTete();const t=document.getElementById('sy_t');if(t)t.textContent=texteSync()}
+function texteSync(){
+  const q=SY.date?'Dernière synchronisation le '+quand(SY.date)+'.':'';
+  return {cle:"GitHub refuse la clé : elle est expirée ou supprimée. Déconnecte, puis colle une nouvelle clé.",droits:"La clé n'a pas le droit de lire et d'écrire dans le dépôt privé.",illisible:"Le fichier en ligne est abîmé. Rien n'a été remplacé sur ce téléphone.",reseau:"Pas de réseau : tes changements partiront dès qu'il revient. "+q,erreur:'GitHub ne répond pas, nouvel essai automatique. '+q,attente:'Des changements vont être envoyés. '+q,envoi:'Synchronisation en cours…'}[etatSy]||q;
+}
+function enTete(){
+  document.getElementById('hd').textContent='Drop SHEIN · '+pluriel(allItems().filter(a=>!sold(a.i)).length,'article')+' en stock'+(SY.cle&&ETATS[etatSy]?' · '+ETATS[etatSy]:'');
+}
+const occupe=()=>!!document.getElementById('modal').innerHTML||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
+const syChange=()=>JSON.stringify(S)!==SY.base;
+function planifier(ms=1500){if(!SY||!SY.cle)return;clearTimeout(syAttente);syAttente=setTimeout(synchroniser,ms);etatSync('attente')}
+
+const enB64=t=>{let s='';for(const o of new TextEncoder().encode(t))s+=String.fromCharCode(o);return btoa(s)};
+const deB64=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+async function gh(chemin,o={}){
+  let r;
+  try{r=await fetch('https://api.github.com/repos/'+DEPOT+chemin,{cache:'no-store',...o,headers:{Authorization:'Bearer '+SY.cle,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}})}
+  catch(e){throw Error('reseau')}
+  if(r.status===401)throw Error('cle');
+  if(r.status>=500||r.status===429||r.status===403&&(r.headers.get('retry-after')||r.headers.get('x-ratelimit-remaining')==='0'))throw Error('erreur');
+  if(r.status===403)throw Error('droits');
+  return r;
+}
+async function lireEnLigne(){
+  const r=await gh('/contents/donnees.json');
+  if(r.status===404)return null;
+  if(!r.ok)throw Error('erreur');
+  const j=await r.json();let d;
+  try{d=JSON.parse(deB64(j.content))}catch(e){throw Error('illisible')}
+  if(!Array.isArray(d.orders)||!Array.isArray(d.sales))throw Error('illisible');
+  return{sha:j.sha,d};
+}
+async function ecrireEnLigne(){
+  const base=JSON.stringify(S),body=JSON.stringify({message:"Mise à jour depuis l'appli",content:enB64(JSON.stringify(S,null,1)+'\n'),...(SY.sha?{sha:SY.sha}:{})});
+  const r=await gh('/contents/donnees.json',{method:'PUT',body,keepalive:body.length<6e4});
+  if(r.status===409||r.status===422)return false; // changé en ligne entre-temps : relire et fusionner
+  if(r.status===404)throw Error('droits');
+  if(!r.ok)throw Error('erreur');
+  garderSync({avant:SY.sha,ecrit:Date.now(),sha:(await r.json()).content.sha,base});
+  return true;
+}
+// b = dernière copie commune, l = ce téléphone, d = en ligne. Même champ changé des deux côtés : le téléphone gagne.
+const pareil=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const avecId=a=>Array.isArray(a)&&a.every(x=>x&&x.id);
+const estObjet=a=>!!a&&typeof a==='object'&&!Array.isArray(a);
+function fusion(b,l,d,cle){
+  if(pareil(l,b))return d;
+  if(pareil(d,b)||pareil(l,d))return l;
+  if(b!==undefined&&(l===undefined||d===undefined))return undefined; // supprimé d'un côté
+  if(cle==='majs')return[...new Set([...(d||[]),...(l||[])])];
+  if(avecId(l)&&avecId(d)){
+    const m=a=>new Map((a||[]).map(x=>[x.id,x])),B=m(b),L=m(l),D=m(d);
+    return[...new Set([...D.keys(),...L.keys()])].map(id=>fusion(B.get(id),L.get(id),D.get(id))).filter(x=>x!==undefined);
+  }
+  if(estObjet(l)&&estObjet(d)){
+    const r={};for(const k of new Set([...Object.keys(d),...Object.keys(l)])){const v=fusion(b?.[k],l[k],d[k],k);if(v!==undefined)r[k]=v}
+    return r;
+  }
+  return l;
+}
+function remplacer(n){
+  S=n;S.annonces=S.annonces||[];S.wallets=S.wallets||{};S.comptes=S.comptes||['Compte 1','Compte 2'];
+  S.comptes.forEach(c=>{if(!S.wallets[c])S.wallets[c]={attente:0,dispo:0,date:''}});
+  if(compte!=='tous'&&!S.comptes.includes(compte))compte='tous';
+  localStorage.setItem(KEY,JSON.stringify(S));cacherToast();render(); // le bouton « Annuler » effacerait ce qui vient d'arriver
+}
+async function synchroniser(lire){
+  clearTimeout(syAttente);
+  if(!DEPOT||!SY.cle)return;
+  if(syEnCours){planifier();return}
+  syEnCours=true;etatSync('envoi');
+  try{
+    let ok=false;
+    for(let k=0;k<5&&!ok;k++){
+      if(lire||!SY.sha){
+        const e=await lireEnLigne();lire=false;
+        if(!e)garderSync({sha:null});
+        // juste après un envoi, GitHub peut encore répondre avec l'ancienne version : ne pas la reprendre
+        else if(e.sha!==SY.sha&&!(e.sha===SY.avant&&Date.now()-SY.ecrit<6e4)){
+          if(occupe()){planifier(5000);return}
+          const n=fusion(SY.base?JSON.parse(SY.base):undefined,S,e.d);
+          garderSync({sha:e.sha,base:JSON.stringify(e.d)});
+          if(!pareil(n,S))remplacer(n);
+        }
+      }
+      if(!syChange())ok=true;
+      else if(!await ecrireEnLigne())lire=true;
+    }
+    if(!ok)throw Error('erreur');
+    garderSync({date:new Date().toISOString()});etatSync('ok');
+  }catch(e){
+    const c=ETATS[e.message]?e.message:'erreur';etatSync(c);
+    if(c==='erreur'||c==='reseau')syAttente=setTimeout(()=>synchroniser(true),3e4);
+  }finally{syEnCours=false}
+}
+async function connecter(b){
+  const cle=document.getElementById('sy_cle').value.trim();if(!cle)return;
+  b.disabled=true;b.textContent='Connexion…';SY.cle=cle;
+  try{
+    const r=await gh('');if(!r.ok)throw Error('droits');
+    if(!SY.base){
+      const e=await lireEnLigne();
+      if(e){
+        const vide=!S.sales.length&&!S.orders.length&&!S.annonces.length;
+        if(!vide&&!pareil(e.d,S)&&!confirm("Des données existent déjà en ligne. Les prendre à la place de celles de cet appareil ?"))throw Error('');
+        garderSync({sha:e.sha,base:JSON.stringify(e.d)});remplacer(e.d);
+      }
+    }
+    garderSync({cle});document.activeElement?.blur();render();await synchroniser();
+  }catch(e){
+    SY.cle='';etatSy='';
+    if(e.message)alert({cle:'GitHub refuse cette clé. Vérifie que tu as tout copié.',droits:"Cette clé n'ouvre pas le dépôt privé suivi-stock-donnees.",reseau:'Pas de réseau, réessaie plus tard.',illisible:'Le fichier en ligne est illisible.'}[e.message]||'GitHub ne répond pas, réessaie plus tard.');
+  }
+  render();
+}
+function deconnecter(){if(confirm("Arrêter la synchronisation sur cet appareil ? Tes données restent ici et en ligne.")){garderSync({cle:''});etatSy='';clearTimeout(syAttente);render()}}
+function carteSync(){
+  if(!DEPOT)return'';
+  return `<div class="card"><h3>Synchronisation</h3>`+(SY.cle?`<div class="sub" id="sy_t">${texteSync()}</div>
+  <button class="btn soft" onclick="synchroniser(true)">Synchroniser maintenant</button>
+  <button class="btn sec" onclick="deconnecter()">Déconnecter cet appareil</button>`:
+  `<div class="sub">Tes données s'enregistrent toutes seules en ligne, dans ton dépôt GitHub privé.</div>
+  <label for="sy_cle">Clé d'accès GitHub</label><input id="sy_cle" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">
+  <button class="btn" onclick="connecter(this)">Connecter</button>`)+'</div>';
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')synchroniser(true);else if(etatSy==='attente')synchroniser()});
+addEventListener('online',()=>synchroniser(true));
+
 // à l'ouverture : si une version plus récente est en ligne, l'appli se recharge seule (les données restent)
 async function nouvelleVersion(){
   if(location.protocol!=='https:'||document.visibilityState!=='visible')return;
   try{
     const t=await(await fetch(location.pathname,{cache:'reload'})).text(),v=(t.match(/VERSION='([^']+)'/)||[])[1];
-    const occupe=document.getElementById('modal').innerHTML||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
-    if(v&&v!==VERSION&&!occupe&&sessionStorage.getItem('maj')!==v){sessionStorage.setItem('maj',v);location.reload()}
+    if(v&&v!==VERSION&&!occupe()&&sessionStorage.getItem('maj')!==v){sessionStorage.setItem('maj',v);location.reload()}
   }catch(e){}
 }
 document.addEventListener('visibilitychange',nouvelleVersion);nouvelleVersion();
 render();
+synchroniser(true);
 </script>
 </body>
 </html>
