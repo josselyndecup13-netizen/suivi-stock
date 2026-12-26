@@ -172,7 +172,7 @@ nav button{font-size:11.5px}
 <div id="modal"></div>
 
 <script>
-const KEY='dropShein.v1', VERSION='2026-12-26-synchro';
+const KEY='dropShein.v1', VERSION='2026-12-26-commander';
 let S=load();if(!S.sales)S.sales=[];
 if(!S.comptes)S.comptes=['Compte 1','Compte 2'];
 if(!S.wallets)S.wallets={};
@@ -264,7 +264,26 @@ const couponCompte=x=>{const a=achatDe(x);return !!a&&aPaye(a.o)};
 const enPerte=x=>aCout(x)&&cout(x)>num(x.price);
 function perte(x){return enPerte(x)?`<div class="loss">À perte${couponCompte(x)?'':' avant coupon'} : ${eur(cout(x))} sur SHEIN pour une vente à ${eur(num(x.price))} (${eur(num(x.price)-cout(x))})</div>`:''}
 const benef=l=>l.filter(aCout).reduce((t,x)=>t+num(x.price)-cout(x),0);
-const etiquettes=x=>{const d=delai(x.deadline);return `<div class="pills"><span class="pill ${d.c}">${d.t}</span>${prolo(x)?`<span class="pill ${prolo(x)[3]}">${prolo(x)[2]}</span>`:''}${tardif(x)?'<span class="pill late">Arrive trop tard</span>':''}${epuise(x)?'<span class="pill late">Épuisé</span>':''}${enPerte(x)?`<span class="pill late">À perte${couponCompte(x)?'':' avant coupon'}</span>`:''}</div>`};
+const etiquettes=x=>{const d=delai(x.deadline);return `<div class="pills"><span class="pill ${d.c}">${d.t}</span>${limite(x)?`<span class="pill ${limite(x).c}">${limite(x).t}</span>`:''}${prolo(x)?`<span class="pill ${prolo(x)[3]}">${prolo(x)[2]}</span>`:''}${tardif(x)?'<span class="pill late">Arrive trop tard</span>':''}${epuise(x)?'<span class="pill late">Épuisé</span>':''}${enPerte(x)?`<span class="pill late">À perte${couponCompte(x)?'':' avant coupon'}</span>`:''}</div>`};
+// délais SHEIN relevés en décembre 2026 (jours, du plus court au plus long), plus un jour pour préparer le colis
+const DELAIS={ue:[5,12],hors:[10,16]};
+const delaiSh=x=>DELAIS[x.entrepot==='hors'?'hors':'ue'];
+const moins=(d,n)=>{const t=new Date(d.slice(0,10)+'T12:00Z');t.setUTCDate(t.getUTCDate()-n);return t.toISOString().slice(0,10)};
+function limite(x){
+  if(x.step!=='acommander'||!x.deadline)return null;
+  const [court,long]=delaiSh(x),sur=moins(x.deadline,long+1),fin=moins(x.deadline,court+1),a=auj();
+  if(a>fin)return{sur,fin,t:'Trop tard pour commander',c:'late',urgent:1};
+  if(a===fin)return{sur,fin,t:"Commander aujourd'hui",c:'late',urgent:1};
+  if(a>sur)return{sur,fin,t:'Commander au plus tard le '+jour(fin),c:'soon',urgent:1};
+  const bientot=a>=moins(sur,2);
+  return{sur,fin,t:'Commander avant le '+jour(sur),c:bientot?'soon':'',urgent:bientot};
+}
+function aideLimite(x){
+  const l=limite(x);if(!l)return'';
+  const [court,long]=delaiSh(x),d=`SHEIN livre en ${court} à ${long} jours.`,a=auj();
+  if(a>l.fin)return `<div class="loss">Même avec la livraison la plus rapide, le colis arriverait trop tard : demande une prolongation ou annule la vente</div>`;
+  return `<div class="sub">${d} ${a>l.sur?`Le colis peut arriver trop tard : vérifie la date affichée par SHEIN. Dernier jour pour commander : le ${jour(l.fin)}.`:`Commande avant le ${jour(l.sur)} pour être tranquille, au plus tard le ${jour(l.fin)}.`}</div>`;
+}
 const presse=x=>x.deadline&&(new Date(x.deadline)-new Date())<5*864e5;
 const auj=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const envoyee=x=>x.step==='envoye';
@@ -277,7 +296,7 @@ function vHome(){
   const wl=S.comptes.filter(a=>compte==='tous'||compte===a);
   const dispo=wl.reduce((t,a)=>t+num(S.wallets[a].dispo),0),att=wl.reduce((t,a)=>t+num(S.wallets[a].attente),0);
   const env=all.filter(envoyee),b=benef(env),prevu=benef(todo),bm=benef(env.filter(x=>moisEnvoi(x)===auj().slice(0,7))),inconnus=all.filter(x=>!aCout(x)).length,sans=all.filter(x=>aCout(x)&&!couponCompte(x)).length,o=num(S.objectif),pct=o?Math.max(0,Math.min(100,Math.round(bm/o*100))):0;
-  const l=todo.filter(x=>presse(x)||x.prolo==='demander'||x.prolo==='demandee'||tardif(x)||epuise(x)||enPerte(x));
+  const l=todo.filter(x=>presse(x)||limite(x)?.urgent||x.prolo==='demander'||x.prolo==='demandee'||tardif(x)||epuise(x)||enPerte(x));
   const pub=S.annonces.filter(a=>!a.vendu&&!a.enligne&&(compte==='tous'||a.account===compte)).length;
   const notes=[inconnus?pluriel(inconnus,'vente')+' sans coût SHEIN':'',sans?'coupon non compté pour '+pluriel(sans,'vente'):''].filter(Boolean).join(', ');
   const der=env.slice().sort((x,y)=>(y.sentDate||achatDe(y)?.i.soldDate||'').localeCompare(x.sentDate||achatDe(x)?.i.soldDate||'')).slice(0,3);
@@ -407,7 +426,7 @@ function carteVente(x){
   return `<div class="card sale" id="v_${x.id}"><button class="sh" aria-expanded="${o}" onclick="deplier('${x.id}')">${tuile(x.name)}<span class="t">${esc(x.name)}</span><span class="p">${eur(num(x.price))}</span><span><span class="sub">${esc(x.account)}${x.buyer?' · '+esc(x.buyer):''}${x.step==='acommander'?'':' · '+STEPS.find(s=>s[0]===x.step)[1]}</span>${etiquettes(x)}</span>${CHEV}</button>
   <div class="prog" aria-hidden="true">${STEPS.map((s,k)=>`<i class="${k<=STEPS.findIndex(s=>s[0]===x.step)?'ok':''}"></i>`).join('')}</div>
   ${suivant(x)}
-  ${o?`<div class="det">${x.deadline?`<div class="sub">À envoyer avant le ${quand(x.deadline)}</div>`:''}${x.note?`<div class="sub">${esc(x.note)}</div>`:''}${perte(x)}${retard(x)}${stockSh(x)}
+  ${o?`<div class="det">${x.deadline?`<div class="sub">À envoyer avant le ${quand(x.deadline)}</div>`:''}${x.note?`<div class="sub">${esc(x.note)}</div>`:''}${perte(x)}${retard(x)}${aideLimite(x)}${stockSh(x)}
   <div><div class="lab">Prolongation</div><div class="st trois">${PROLO.map(p=>`<button class="${x.prolo===p[0]?'on':''}" aria-pressed="${x.prolo===p[0]}" onclick="setProlo('${x.id}','${p[0]}')">${p[1]}</button>`).join('')}</div></div>
   <div><div class="lab">Étape</div><div class="st">${STEPS.map(st=>`<button class="${x.step===st[0]?'on':''}" onclick="setStep('${x.id}','${st[0]}')">${st[1]}</button>`).join('')}</div></div>
   <button class="btn sec" onclick="copierMsg(this)">Copier le message de délai</button>
@@ -422,7 +441,7 @@ function vSend(){
     const inc=achats.filter(x=>!aCout(x)).length;
     h+=`<div class="card"><div class="pl"><span>Total sur SHEIN, avant coupon${inc?`<div class="sub">${pluriel(inc,'article')} sans prix, non ${inc>1?'comptés':'compté'}</div>`:''}</span><b>${eur(achats.reduce((t,x)=>t+num(x.cost),0))}</b></div></div>`;
   }else if(todo.length)h+=`<div class="titre" style="margin-top:4px">${todo.length} à envoyer, ${eur(todo.reduce((t,x)=>t+num(x.price),0))} de ventes</div>`;
-  const l=envFiltre==='achat'?achats:todo;
+  const l=envFiltre==='achat'?achats.sort((a,b)=>(limite(a)?.fin||'9').localeCompare(limite(b)?.fin||'9')):todo;
   if(!l.length)h+=`<div class="empty">${envFiltre==='achat'?'Rien à commander.':'Rien à envoyer. Appuie sur + pour ajouter une vente.'}</div>`;
   h+=l.map(carteVente).join('');
   if(done.length&&envFiltre==='tous')h+=`<div class="titre">Déjà envoyés (${done.length})</div><div class="card">${done.map(x=>`<button class="pl av" onclick="editSale('${x.id}')">${tuile(x.name)}<span>${esc(x.name)}<div class="sub">${esc(x.account)}${x.buyer?' · '+esc(x.buyer):''}</div></span><b>${eur(num(x.price))}</b></button>`).join('')}</div>`;
@@ -470,6 +489,7 @@ function editSale(id){
   <div class="g2"><div><label>Compte</label><select id="s_acc">${optsComptes(x.account)}</select></div><div><label>Prix de vente (€)</label><input id="s_price" inputmode="decimal" value="${x.price}"></div></div>
   <div class="g2"><div><label>Acheteur</label><input id="s_buyer" value="${esc(x.buyer)}"></div><div><label>Envoyer avant</label><input id="s_dl" type="datetime-local" value="${x.deadline||''}"></div></div>
   <div class="g2"><div><label>Prix SHEIN avant coupon (€)</label><input id="s_cost" inputmode="decimal" value="${x.cost??''}"></div><div><label>Lien SHEIN</label><input id="s_url" type="url" value="${esc(x.url)}"></div></div>
+  <label for="s_ent">Livraison SHEIN</label><select id="s_ent"><option value="">Entrepôt UE (${DELAIS.ue.join(' à ')} jours)</option><option value="hors" ${x.entrepot==='hors'?'selected':''}>Hors UE (${DELAIS.hors.join(' à ')} jours)</option></select>
   <label>Arrivée SHEIN prévue</label><input id="s_arr" type="date" value="${x.arrivee||''}">
   <label>Note (facultatif)</label><input id="s_note" value="${esc(x.note)}">
   <label>Article du stock lié (le prix réel se remplit à l'envoi)</label><select id="s_item"><option value="">Aucun</option>${opts.join('')}</select>
@@ -484,14 +504,14 @@ function listeDeja(){const l=dejaVendus();return l.length?`<label>Article déjà
 function remplir(id){
   const x=S.sales.find(x=>x.id===id);if(!x)return;
   const set=(k,v)=>document.getElementById(k).value=v??'';
-  set('s_name',x.name);set('s_acc',x.account);set('s_price',x.price);set('s_cost',x.cost);set('s_url',x.url);
+  set('s_name',x.name);set('s_acc',x.account);set('s_price',x.price);set('s_cost',x.cost);set('s_url',x.url);set('s_ent',x.entrepot);
 }
 // l'article du stock créé par la vente garde le même nom, le même prix et le même compte
 function suivreArticle(x){const i=x.autoItem&&article(x.itemId);if(i){i.name=x.name;i.price=num(x.cost);i.planned=num(x.price);i.account=x.account}}
 function saveSale(id){
   const g=k=>document.getElementById(k).value;
   const name=g('s_name').trim();if(!name){alert("Donne le nom de l'article.");return}
-  const o={id:id||uid(),name,account:g('s_acc'),price:num(g('s_price')),cost:g('s_cost').trim()===''?'':num(g('s_cost')),url:/^https:\/\//.test(g('s_url').trim())?g('s_url').trim():'',buyer:g('s_buyer').trim(),deadline:g('s_dl'),note:g('s_note').trim(),arrivee:g('s_arr'),itemId:g('s_item'),step:'acommander'};
+  const o={id:id||uid(),name,account:g('s_acc'),price:num(g('s_price')),cost:g('s_cost').trim()===''?'':num(g('s_cost')),url:/^https:\/\//.test(g('s_url').trim())?g('s_url').trim():'',buyer:g('s_buyer').trim(),deadline:g('s_dl'),note:g('s_note').trim(),arrivee:g('s_arr'),entrepot:g('s_ent'),itemId:g('s_item'),step:'acommander'};
   if(id){const old=S.sales.find(x=>x.id===id);o.step=old.step;o.prolo=old.prolo;o.sentDate=old.sentDate;o.stock=old.url===o.url?old.stock:undefined;o.autoItem=old.autoItem&&o.itemId===old.itemId?1:0;S.sales[S.sales.indexOf(old)]=o;suivreArticle(o)}else{S.sales.push(o);if(annVendue&&annonce(annVendue))annonce(annVendue).vendu=auj()}
   save();close_();render();
 }
@@ -639,7 +659,7 @@ function ajouterVentes(d){
     S.majs.push(marque);
     for(const [id,m] of Object.entries(d.modifier)){
       const x=trouve(id);if(!x){pb.push('Vente '+id+' introuvable, non modifiée.');continue}
-      for(const k of ['name','buyer','price','cost','url','deadline','arrivee','note','prolo'])if(k in m)x[k]=m[k];
+      for(const k of ['name','buyer','price','cost','url','deadline','arrivee','note','prolo','entrepot'])if(k in m)x[k]=m[k];
       suivreArticle(x);nm++;
     }
   }
