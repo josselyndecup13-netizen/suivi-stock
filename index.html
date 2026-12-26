@@ -172,7 +172,7 @@ nav button{font-size:11.5px}
 <div id="modal"></div>
 
 <script>
-const KEY='dropShein.v1', VERSION='2026-12-26-commander';
+const KEY='dropShein.v1', VERSION='2026-12-26-delais';
 let S=load();if(!S.sales)S.sales=[];
 if(!S.comptes)S.comptes=['Compte 1','Compte 2'];
 if(!S.wallets)S.wallets={};
@@ -266,7 +266,7 @@ function perte(x){return enPerte(x)?`<div class="loss">À perte${couponCompte(x)
 const benef=l=>l.filter(aCout).reduce((t,x)=>t+num(x.price)-cout(x),0);
 const etiquettes=x=>{const d=delai(x.deadline);return `<div class="pills"><span class="pill ${d.c}">${d.t}</span>${limite(x)?`<span class="pill ${limite(x).c}">${limite(x).t}</span>`:''}${prolo(x)?`<span class="pill ${prolo(x)[3]}">${prolo(x)[2]}</span>`:''}${tardif(x)?'<span class="pill late">Arrive trop tard</span>':''}${epuise(x)?'<span class="pill late">Épuisé</span>':''}${enPerte(x)?`<span class="pill late">À perte${couponCompte(x)?'':' avant coupon'}</span>`:''}</div>`};
 // délais SHEIN relevés en décembre 2026 (jours, du plus court au plus long), plus un jour pour préparer le colis
-const DELAIS={ue:[5,12],hors:[10,16]};
+const DELAIS={ue:[6,16],hors:[10,16]};
 const delaiSh=x=>DELAIS[x.entrepot==='hors'?'hors':'ue'];
 const moins=(d,n)=>{const t=new Date(d.slice(0,10)+'T12:00Z');t.setUTCDate(t.getUTCDate()-n);return t.toISOString().slice(0,10)};
 function limite(x){
